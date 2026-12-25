@@ -67,7 +67,7 @@ SquishCard(
 | `SquishSelect` | Choose one of a list. It comes up from the bottom on a phone, and opens below the button on a larger screen. |
 | `SquishSlider` | Any value between `min` and `max`, or in steps of `step`. |
 | `SquishTabs` | Switches between parts of a screen. `variant` is `keycap` or `line`. |
-| `SquishNavBar` | The main places of an app, at the bottom of the screen. A keycap slides to the chosen one. |
+| `SquishNavBar` | The main places of an app, at the bottom of the screen. The chosen icon has the main colour. |
 | `SquishMenu` | A list of actions behind a button, with ticks and choices if you like. It comes up from the bottom on a phone. |
 | `SquishAccordion` | Cards that open when you press them, such as questions and answers. |
 | `SquishBadge` | A small label or number in one of seven looks. |

@@ -448,6 +448,11 @@ void main() {
       await tester.tap(find.text('Chat'));
       await tester.pumpAndSettle();
       expect(find.text('C'), findsOneWidget);
+      Color? colour(String text) =>
+          IconTheme.of(tester.element(find.text(text))).color;
+      final colors = SquishThemeData.fromSeed().colors;
+      expect(colour('C'), colors.primary.color);
+      expect(colour('y'), colors.mutedForeground);
       // Pressing it again scrolls to the top in many apps.
       await tester.tap(find.text('Chat'));
       await tester.pumpAndSettle();

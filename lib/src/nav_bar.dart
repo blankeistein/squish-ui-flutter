@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 
-import 'keycap.dart';
 import 'option.dart';
 import 'press.dart';
 import 'theme.dart';
@@ -37,8 +36,8 @@ class SquishNavItem<T> {
   final String? badge;
 }
 
-/// The main places of an app, at the bottom of the screen. A keycap slides to the
-/// chosen one.
+/// The main places of an app, at the bottom of the screen. The icon of the chosen
+/// one has the main colour.
 ///
 /// ```dart
 /// Scaffold(
@@ -108,7 +107,6 @@ class SquishNavBar<T> extends StatefulWidget {
 
 class _SquishNavBarState<T> extends State<SquishNavBar<T>> {
   final _focus = OptionFocus();
-  final _keys = <GlobalKey>[];
 
   @override
   void initState() {
@@ -134,9 +132,6 @@ class _SquishNavBarState<T> extends State<SquishNavBar<T>> {
         SquishOption(value: item.value, label: item.label),
     ];
     _focus.update(options, chosen);
-    while (_keys.length < items.length) {
-      _keys.add(GlobalKey());
-    }
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -166,21 +161,12 @@ class _SquishNavBarState<T> extends State<SquishNavBar<T>> {
                   label: widget.semanticLabel,
                   child: MediaQuery.withClampedTextScaling(
                     maxScaleFactor: 1.3,
-                    child: SlidingKeycap(
-                      value: widget.value,
-                      chosen: chosen,
-                      keys: _keys,
-                      color: colors.primary.color,
-                      edge: colors.primary.edge,
-                      depth: theme.smallDepth,
-                      radius: theme.radius * 0.8,
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          for (final (i, item) in items.indexed)
-                            Expanded(child: _item(theme, item, i, i == chosen)),
-                        ],
-                      ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        for (final (i, item) in items.indexed)
+                          Expanded(child: _item(theme, item, i, i == chosen)),
+                      ],
                     ),
                   ),
                 ),
@@ -224,7 +210,6 @@ class _SquishNavBarState<T> extends State<SquishNavBar<T>> {
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 64),
                   child: SizedBox(
-                    key: _keys[index],
                     width: double.infinity,
                     height: 36 + depth,
                     child: AnimatedBuilder(
@@ -243,7 +228,7 @@ class _SquishNavBarState<T> extends State<SquishNavBar<T>> {
                                 data: IconThemeData(
                                   size: 28,
                                   color: chosen
-                                      ? colors.primary.foreground
+                                      ? colors.primary.color
                                       : state.hovered
                                       ? colors.foreground
                                       : colors.mutedForeground,
@@ -272,8 +257,8 @@ class _SquishNavBarState<T> extends State<SquishNavBar<T>> {
                 style: theme.text(
                   size: 13,
                   lineHeight: 18,
-                  weight: chosen ? FontWeight.w800 : FontWeight.w700,
-                  color: chosen ? colors.foreground : colors.mutedForeground,
+                  weight: FontWeight.w700,
+                  color: colors.mutedForeground,
                 ),
               ),
             ],
