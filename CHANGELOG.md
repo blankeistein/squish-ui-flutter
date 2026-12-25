@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0-dev.4
+
+- Brighter outlines for fields, checkboxes, radio cards and the slider.
+  `SquishColors.input` is now the bright one. `SquishColors.off` is the colour of
+  a switch that is off.
+
 ## 0.1.0-dev.3
 
 Everything that opens above the page.

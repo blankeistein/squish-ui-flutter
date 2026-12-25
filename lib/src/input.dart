@@ -247,7 +247,7 @@ class _SquishInputState extends State<SquishInput>
     final invalid = widget.error != null;
     final focused = _focus.hasFocus;
     final style = theme.text();
-    final accent = invalid ? colors.destructive.color : colors.ring;
+    final accent = invalid ? colors.destructive.color : colors.primary.color;
 
     final text = RepaintBoundary(
       child: EditableText(

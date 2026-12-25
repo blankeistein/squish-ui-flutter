@@ -244,8 +244,8 @@ class _SquishSliderState extends State<SquishSlider>
                 alignment: AlignmentDirectional(_fraction * 2 - 1, 0),
                 child: SquishSurface(
                   color: const Color(0xffffffff),
-                  borderColor: colors.ring,
-                  edgeColor: colors.ring,
+                  borderColor: colors.primary.color,
+                  edgeColor: colors.primary.edge,
                   radius: math.min(theme.radius * 0.6, 14),
                   depth: theme.depth,
                   press: _motion.press,

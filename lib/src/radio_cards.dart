@@ -130,12 +130,12 @@ class _SquishRadioCardsState<T> extends State<SquishRadioCards<T>> {
     final theme = SquishTheme.of(context);
     final colors = theme.colors;
     final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    final line = chosen ? colors.ring : colors.border;
+    final line = chosen ? colors.primary.color : colors.input;
 
     return SquishSurface(
       color: state.hovered ? colors.muted : colors.card,
       borderColor: line,
-      edgeColor: line,
+      edgeColor: chosen ? colors.primary.edge : line,
       radius: theme.radius,
       depth: theme.depth,
       press: state.press,
@@ -187,7 +187,7 @@ class _SquishRadioCardsState<T> extends State<SquishRadioCards<T>> {
                   color: chosen ? colors.primary.color : colors.background,
                   border: Border.all(
                     width: 2,
-                    color: chosen ? colors.ring : colors.input,
+                    color: chosen ? colors.primary.color : colors.input,
                   ),
                 ),
                 child: chosen

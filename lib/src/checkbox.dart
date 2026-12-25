@@ -91,7 +91,7 @@ class SquishCheckbox extends StatelessWidget {
             borderColor: invalid
                 ? colors.destructive.color
                 : on
-                ? colors.ring
+                ? colors.primary.color
                 : colors.input,
             edgeColor: invalid
                 ? colors.destructive.edge

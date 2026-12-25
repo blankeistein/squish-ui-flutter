@@ -33,4 +33,20 @@ void main() {
     }
     expect(different, 0);
   });
+
+  test('outlines of controls are bright and clear', () {
+    for (var seed = 0; seed < 0x1000000; seed += 0x0b3a17) {
+      for (final dark in [false, true]) {
+        final tokens = generateTokens(seed, dark: dark);
+        final outline = brightOutline(tokens, dark: dark);
+        for (final name in ['background', 'card']) {
+          expect(
+            contrast(outline, tokens[name]!),
+            greaterThanOrEqualTo(3),
+            reason: '${hex(seed)} on $name, dark: $dark',
+          );
+        }
+      }
+    }
+  });
 }

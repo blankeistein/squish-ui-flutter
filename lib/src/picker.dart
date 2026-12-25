@@ -154,7 +154,7 @@ class _PickerFieldState<R> extends State<PickerField<R>> {
     final line = widget.error != null
         ? colors.destructive.color
         : _open
-        ? colors.ring
+        ? colors.primary.color
         : colors.input;
 
     return FieldFrame(

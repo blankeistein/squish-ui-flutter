@@ -81,7 +81,10 @@ class SquishColors {
       success = _fill(tokens, 'success'),
       warning = _fill(tokens, 'warning'),
       border = _color(tokens, 'border'),
-      input = _color(tokens, 'input'),
+      input = Color(
+        0xff000000 | brightOutline(tokens, dark: brightness == Brightness.dark),
+      ),
+      off = _color(tokens, 'input'),
       ring = _color(tokens, 'ring'),
       chart = List.unmodifiable([
         for (var i = 1; i <= 5; i++) _color(tokens, 'chart-$i'),
@@ -143,8 +146,11 @@ class SquishColors {
   /// The outline and the edge of cards and outlined buttons.
   final Color border;
 
-  /// The outline of controls such as text fields.
+  /// The bright outline of controls such as text fields.
   final Color input;
+
+  /// A switch that is off. Quieter than [input], or it would look switched on.
+  final Color off;
 
   /// The ring around what has the keyboard focus.
   final Color ring;

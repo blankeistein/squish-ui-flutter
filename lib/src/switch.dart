@@ -89,13 +89,13 @@ class _SquishSwitchState extends State<SquishSwitch> {
           duration: Duration(milliseconds: still ? 0 : 150),
           builder: (context, t, child) => CustomPaint(
             painter: GroovePainter(
-              color: Color.lerp(colors.input, colors.primary.color, t)!,
+              color: Color.lerp(colors.off, colors.primary.color, t)!,
               shade: Color.lerp(
-                Color.alphaBlend(const Color(0x29000000), colors.input),
+                Color.alphaBlend(const Color(0x29000000), colors.off),
                 colors.primary.edge,
                 t,
               )!,
-              borderColor: Color.lerp(colors.input, colors.ring, t),
+              borderColor: Color.lerp(colors.off, colors.primary.color, t),
               radius: 16,
               ringColor: state.focused ? colors.ring : null,
             ),
