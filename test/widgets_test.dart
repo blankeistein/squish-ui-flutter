@@ -187,7 +187,7 @@ void main() {
         const App(
           child: SquishProgress(
             value: 0.754,
-            label: Text('This year'),
+            label: 'This year',
             showValue: true,
           ),
         ),

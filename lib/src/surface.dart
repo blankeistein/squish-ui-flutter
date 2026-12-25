@@ -17,7 +17,7 @@ class SquishSurface extends SingleChildRenderObjectWidget {
     required this.radius,
     required this.depth,
     this.press = const AlwaysStoppedAnimation(0),
-    this.squash = true,
+    this.squash,
     this.focusColor,
     super.child,
   });
@@ -40,8 +40,9 @@ class SquishSurface extends SingleChildRenderObjectWidget {
   /// How far the face is pressed down.
   final Animation<double> press;
 
-  /// Whether the face also gets a little wider and flatter when pressed.
-  final bool squash;
+  /// How much wider and flatter the face gets, from 0 to 1. It has to change
+  /// together with [press].
+  final Animation<double>? squash;
 
   /// Draws a ring around everything when set.
   final Color? focusColor;
@@ -127,15 +128,12 @@ class _RenderSurface extends RenderShiftedBox {
   /// Moves the face down, and squashes it around its own centre.
   Matrix4 get _transform {
     final press = _config.press.value;
+    final squash = _config.squash?.value ?? 0;
     final width = size.width;
     final height = size.height - _depth;
     // Percentages look right on a button, but wild on something large.
-    final wide = _config.squash && width > 0
-        ? math.min(0.03, 6 / width) * press
-        : 0.0;
-    final flat = _config.squash && height > 0
-        ? math.min(0.08, 4 / height) * press
-        : 0.0;
+    final wide = width > 0 ? math.min(0.03, 6 / width) * squash : 0.0;
+    final flat = height > 0 ? math.min(0.08, 4 / height) * squash : 0.0;
     return Matrix4(
       1 + wide,
       0,
@@ -184,7 +182,7 @@ class _RenderSurface extends RenderShiftedBox {
           ..strokeWidth = 3,
       );
     }
-    if (_config.press.value == 0) {
+    if (_config.press.value == 0 && (_config.squash?.value ?? 0) == 0) {
       layer = null;
       _paintFace(context, offset);
     } else {

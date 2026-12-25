@@ -17,11 +17,22 @@ void main() {
       addTearDown(tester.platformDispatcher.clearAllTestValues);
 
       await tester.pumpWidget(const Gallery());
-      for (var i = 0; i < 12; i++) {
-        await tester.drag(find.byType(Scrollable), const Offset(0, -300));
-        await tester.pump(const Duration(milliseconds: 400));
+      for (final page in ['Form', 'Shape', 'Basics']) {
+        await tester.tap(find.text(page).first);
+        await tester.pump(const Duration(seconds: 1));
+        for (var i = 0; i < 14; i++) {
+          await tester.dragFrom(
+            Offset(4, size.height - 20),
+            const Offset(0, -300),
+          );
+          await tester.pump(const Duration(milliseconds: 400));
+        }
+        for (var i = 0; i < 3; i++) {
+          await tester.dragFrom(const Offset(4, 40), const Offset(0, 3000));
+          await tester.pump(const Duration(seconds: 1));
+        }
       }
-      expect(find.text('Shape'), findsOneWidget);
+      expect(find.text('Press me'), findsOneWidget);
     });
   }
 

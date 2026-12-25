@@ -46,6 +46,9 @@ class SquishThemeData {
   /// How far a control drops when pressed, which is also the height of its edge.
   final double depth;
 
+  /// The depth of small controls, such as a checkbox.
+  double get smallDepth => depth * 0.6;
+
   /// The font of all Squish widgets, or null for the one of your app.
   final String? fontFamily;
 

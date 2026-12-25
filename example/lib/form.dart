@@ -1,0 +1,385 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:squish_ui/squish_ui.dart';
+
+/// Everything on the form page of the gallery.
+const formPage = [
+  PageTitle('Input'),
+  _SignUp(),
+  PageTitle('Select'),
+  _Trip(),
+  PageTitle('Radio cards'),
+  _Plan(),
+  PageTitle('Checkbox'),
+  _Packing(),
+  PageTitle('Switch'),
+  _Settings(),
+  PageTitle('Slider'),
+  _Sound(),
+  PageTitle('Tabs'),
+  _Menu(),
+];
+
+/// The name of a part of the gallery.
+class PageTitle extends StatelessWidget {
+  const PageTitle(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 36, bottom: 16),
+    child: Semantics(
+      header: true,
+      child: Text(
+        text,
+        style: SquishTheme.of(context)
+            .text(size: 22, lineHeight: 28, weight: FontWeight.w800),
+      ),
+    ),
+  );
+}
+
+class _SignUp extends StatefulWidget {
+  const _SignUp();
+
+  @override
+  State<_SignUp> createState() => _SignUpState();
+}
+
+class _SignUpState extends State<_SignUp> {
+  final _email = TextEditingController(text: 'sari@kopi');
+  bool _checked = true;
+  bool _hidden = true;
+
+  @override
+  void dispose() {
+    _email.dispose();
+    super.dispose();
+  }
+
+  bool get _valid => RegExp(r'^\S+@\S+\.\S+$').hasMatch(_email.text);
+
+  @override
+  Widget build(BuildContext context) => SquishCard(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 20,
+      children: [
+        const SquishInput(
+          label: 'Name',
+          placeholder: 'What should we call you?',
+          leading: Icon(Icons.person_rounded),
+          textCapitalization: TextCapitalization.words,
+          textInputAction: TextInputAction.next,
+          autofillHints: [AutofillHints.name],
+        ),
+        SquishInput(
+          controller: _email,
+          label: 'Email',
+          placeholder: 'you@example.com',
+          keyboardType: TextInputType.emailAddress,
+          textInputAction: TextInputAction.next,
+          autocorrect: false,
+          error: _checked && !_valid ? 'Add the part after the dot.' : null,
+          onChanged: (_) => setState(() => _checked = _checked && !_valid),
+        ),
+        SquishInput(
+          label: 'Password',
+          helper: 'At least 8 characters.',
+          obscureText: _hidden,
+          autocorrect: false,
+          enableSuggestions: false,
+          trailing: SquishButton.icon(
+            variant: SquishButtonVariant.ghost,
+            size: SquishButtonSize.small,
+            onPressed: () => setState(() => _hidden = !_hidden),
+            icon: Icon(
+              _hidden ? Icons.visibility_rounded : Icons.visibility_off_rounded,
+            ),
+            semanticLabel: _hidden ? 'Show password' : 'Hide password',
+          ),
+        ),
+        const SquishInput(
+          label: 'About you',
+          placeholder: 'It grows while you type',
+          minLines: 3,
+          maxLines: 6,
+        ),
+        SquishButton(
+          onPressed: () => setState(() => _checked = true),
+          child: const Text('Create account'),
+        ),
+      ],
+    ),
+  );
+}
+
+class _Trip extends StatefulWidget {
+  const _Trip();
+
+  @override
+  State<_Trip> createState() => _TripState();
+}
+
+class _TripState extends State<_Trip> {
+  String? _by;
+  int _people = 2;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    spacing: 20,
+    children: [
+      SquishSelect<String>(
+        label: 'How do you travel?',
+        placeholder: 'Choose one',
+        value: _by,
+        onChanged: (value) => setState(() => _by = value),
+        options: const [
+          SquishOption(
+            value: 'train',
+            label: 'Train',
+            leading: Icon(Icons.train_rounded),
+          ),
+          SquishOption(
+            value: 'bus',
+            label: 'Bus',
+            leading: Icon(Icons.directions_bus_rounded),
+          ),
+          SquishOption(
+            value: 'boat',
+            label: 'Boat',
+            description: 'Only in summer',
+            leading: Icon(Icons.directions_boat_rounded),
+            enabled: false,
+          ),
+          SquishOption(
+            value: 'bike',
+            label: 'Bike',
+            leading: Icon(Icons.pedal_bike_rounded),
+          ),
+        ],
+      ),
+      SquishSelect(
+        label: 'People',
+        value: _people,
+        onChanged: (value) => setState(() => _people = value),
+        options: [
+          for (var i = 1; i <= 20; i++)
+            SquishOption(value: i, label: i == 1 ? 'Just me' : '$i people'),
+        ],
+      ),
+    ],
+  );
+}
+
+class _Plan extends StatefulWidget {
+  const _Plan();
+
+  @override
+  State<_Plan> createState() => _PlanState();
+}
+
+class _PlanState extends State<_Plan> {
+  String _plan = 'small';
+
+  @override
+  Widget build(BuildContext context) => SquishRadioCards(
+    semanticLabel: 'Box size',
+    value: _plan,
+    onChanged: (value) => setState(() => _plan = value),
+    options: const [
+      SquishOption(
+        value: 'small',
+        label: 'Small box',
+        description: 'Fruit for two, every week',
+        leading: Icon(Icons.shopping_basket_rounded),
+      ),
+      SquishOption(
+        value: 'large',
+        label: 'Large box',
+        description: 'Fruit and vegetables for four',
+        leading: Icon(Icons.shopping_bag_rounded),
+      ),
+      SquishOption(
+        value: 'none',
+        label: 'Not this week',
+        leading: Icon(Icons.beach_access_rounded),
+      ),
+    ],
+  );
+}
+
+class _Packing extends StatefulWidget {
+  const _Packing();
+
+  @override
+  State<_Packing> createState() => _PackingState();
+}
+
+class _PackingState extends State<_Packing> {
+  static const _things = ['Tent', 'Sleeping bag', 'Torch'];
+  final _packed = {'Tent'};
+  bool _terms = false;
+
+  @override
+  Widget build(BuildContext context) => SquishCard(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 4,
+      children: [
+        SquishCheckbox(
+          label: 'Everything',
+          value: _packed.isEmpty
+              ? false
+              : _packed.length == _things.length
+              ? true
+              : null,
+          onChanged: (value) => setState(() {
+            _packed.clear();
+            if (value) _packed.addAll(_things);
+          }),
+        ),
+        for (final thing in _things)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 28),
+            child: SquishCheckbox(
+              label: thing,
+              value: _packed.contains(thing),
+              onChanged: (value) => setState(
+                () => value ? _packed.add(thing) : _packed.remove(thing),
+              ),
+            ),
+          ),
+        const SizedBox(height: 8),
+        SquishCheckbox(
+          label: 'I will leave the place clean',
+          description: 'Take your rubbish home.',
+          value: _terms,
+          onChanged: (value) => setState(() => _terms = value),
+          error: _terms ? null : 'Tick this to go on.',
+        ),
+      ],
+    ),
+  );
+}
+
+class _Settings extends StatefulWidget {
+  const _Settings();
+
+  @override
+  State<_Settings> createState() => _SettingsState();
+}
+
+class _SettingsState extends State<_Settings> {
+  bool _reminders = true;
+  bool _sounds = false;
+
+  @override
+  Widget build(BuildContext context) => SquishCard(
+    child: Column(
+      spacing: 8,
+      children: [
+        SquishSwitch(
+          label: 'Reminders',
+          description: 'Every evening at 19:00',
+          value: _reminders,
+          onChanged: (value) => setState(() => _reminders = value),
+        ),
+        SquishSwitch(
+          label: 'Sounds',
+          value: _sounds,
+          onChanged: (value) => setState(() => _sounds = value),
+        ),
+        const SquishSwitch(label: 'Beta', value: false, onChanged: null),
+      ],
+    ),
+  );
+}
+
+class _Sound extends StatefulWidget {
+  const _Sound();
+
+  @override
+  State<_Sound> createState() => _SoundState();
+}
+
+class _SoundState extends State<_Sound> {
+  double _volume = 0.6;
+  double _minutes = 15;
+
+  @override
+  Widget build(BuildContext context) => SquishCard(
+    child: Column(
+      spacing: 12,
+      children: [
+        SquishSlider(
+          label: 'Volume',
+          showValue: true,
+          value: _volume,
+          onChanged: (value) => setState(() => _volume = value),
+        ),
+        SquishSlider(
+          label: 'Daily goal',
+          showValue: true,
+          value: _minutes,
+          min: 5,
+          max: 60,
+          step: 5,
+          format: (value) => '${value.round()} minutes',
+          onChanged: (value) => setState(() => _minutes = value),
+        ),
+        const SquishSlider(label: 'Disabled', value: 0.3, onChanged: null),
+      ],
+    ),
+  );
+}
+
+class _Menu extends StatefulWidget {
+  const _Menu();
+
+  @override
+  State<_Menu> createState() => _MenuState();
+}
+
+class _MenuState extends State<_Menu> {
+  String _drink = 'Coffee';
+  String _time = 'Morning';
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: 20,
+    children: [
+      SquishTabs(
+        semanticLabel: 'Drinks',
+        value: _drink,
+        onChanged: (value) => setState(() => _drink = value),
+        options: const [
+          SquishOption(
+            value: 'Coffee',
+            label: 'Coffee',
+            leading: Icon(Icons.coffee_rounded),
+          ),
+          SquishOption(value: 'Tea', label: 'Tea'),
+          SquishOption(value: 'Juice', label: 'Juice'),
+          SquishOption(value: 'Water', label: 'Water'),
+        ],
+      ),
+      SquishTabs(
+        semanticLabel: 'Time of day',
+        variant: SquishTabsVariant.line,
+        value: _time,
+        onChanged: (value) => setState(() => _time = value),
+        options: const [
+          SquishOption(value: 'Morning', label: 'Morning'),
+          SquishOption(value: 'Noon', label: 'Noon'),
+          SquishOption(value: 'Night', label: 'Night', enabled: false),
+        ],
+      ),
+      Text(
+        '$_drink in the ${_time.toLowerCase()}',
+        style: SquishTheme.of(context).text(),
+      ),
+    ],
+  );
+}

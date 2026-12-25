@@ -4,12 +4,13 @@ import 'package:flutter/widgets.dart';
 
 import 'colors.dart';
 import 'curves.dart';
+import 'field.dart';
 import 'theme.dart';
 
 /// A round bar in a groove that shows how far something is.
 ///
 /// ```dart
-/// SquishProgress(value: 0.75, label: const Text('This year'), showValue: true)
+/// SquishProgress(value: 0.75, label: 'This year', showValue: true)
 /// ```
 class SquishProgress extends StatefulWidget {
   /// Creates a progress bar.
@@ -25,8 +26,8 @@ class SquishProgress extends StatefulWidget {
   /// From 0 to 1, or null when you do not know how long it takes.
   final double? value;
 
-  /// Above the bar, usually a [Text].
-  final Widget? label;
+  /// Above the bar.
+  final String? label;
 
   /// Whether to show the percentage above the bar.
   final bool showValue;
@@ -118,51 +119,19 @@ class _SquishProgressState extends State<SquishProgress>
         direction: Directionality.of(context),
       ),
     );
-    final texts = widget.label != null || (widget.showValue && percent != null);
+    final shown = widget.showValue ? percent : null;
 
     return Semantics(
       container: true,
-      label: widget.semanticLabel,
+      label: widget.semanticLabel ?? widget.label,
       value: percent,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 8,
         children: [
-          if (texts)
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              spacing: 12,
-              children: [
-                Expanded(
-                  child: DefaultTextStyle.merge(
-                    style: theme.text(
-                      size: 14,
-                      lineHeight: 20,
-                      weight: FontWeight.w700,
-                    ),
-                    child: widget.label ?? const SizedBox.shrink(),
-                  ),
-                ),
-                if (widget.showValue && percent != null)
-                  // The semantics above already say it.
-                  ExcludeSemantics(
-                    child: Text(
-                      percent,
-                      style: theme
-                          .text(
-                            size: 14,
-                            lineHeight: 20,
-                            color: colors.mutedForeground,
-                          )
-                          .copyWith(
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                          ),
-                    ),
-                  ),
-              ],
-            ),
+          if (widget.label != null || shown != null)
+            ValueHeader(label: widget.label, value: shown),
           bar,
         ],
       ),

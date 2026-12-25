@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:squish_ui/squish_ui.dart';
 
+import 'form.dart';
+
 void main() => runApp(const Gallery());
 
 const _seeds = {
@@ -71,7 +73,7 @@ class _GalleryState extends State<Gallery> {
   }
 }
 
-class _Home extends StatelessWidget {
+class _Home extends StatefulWidget {
   const _Home({
     required this.seed,
     required this.depth,
@@ -89,6 +91,13 @@ class _Home extends StatelessWidget {
   final ValueChanged<double> onDepth;
   final ValueChanged<double> onRadius;
   final VoidCallback onDark;
+
+  @override
+  State<_Home> createState() => _HomeState();
+}
+
+class _HomeState extends State<_Home> {
+  int _page = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -121,7 +130,7 @@ class _Home extends StatelessWidget {
                     SquishButton.icon(
                       size: SquishButtonSize.small,
                       variant: SquishButtonVariant.outline,
-                      onPressed: onDark,
+                      onPressed: widget.onDark,
                       icon: Icon(
                         dark
                             ? Icons.dark_mode_rounded
@@ -132,31 +141,24 @@ class _Home extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 16),
-                _Colours(seed: seed, onSeed: onSeed),
-                const _Title('Button'),
-                const _Buttons(),
-                const _Title('Card'),
-                const _Order(),
-                const SizedBox(height: 20),
-                const _Trip(),
-                const _Title('Progress'),
-                const _Goals(),
-                const _Title('Shape'),
-                _Stepper(
-                  label: 'Depth',
-                  value: depth,
-                  step: 1,
-                  max: 10,
-                  onChanged: onDepth,
+                _Colours(seed: widget.seed, onSeed: widget.onSeed),
+                const SizedBox(height: 24),
+                SquishTabs(
+                  value: _page,
+                  onChanged: (page) => setState(() => _page = page),
+                  expand: true,
+                  semanticLabel: 'Pages',
+                  options: const [
+                    SquishOption(value: 0, label: 'Basics'),
+                    SquishOption(value: 1, label: 'Form'),
+                    SquishOption(value: 2, label: 'Shape'),
+                  ],
                 ),
-                const SizedBox(height: 16),
-                _Stepper(
-                  label: 'Roundness',
-                  value: radius,
-                  step: 3,
-                  max: 24,
-                  onChanged: onRadius,
-                ),
+                ...switch (_page) {
+                  0 => _basics,
+                  1 => formPage,
+                  _ => _shape,
+                },
               ],
             ),
           ),
@@ -164,25 +166,50 @@ class _Home extends StatelessWidget {
       ),
     );
   }
-}
 
-class _Title extends StatelessWidget {
-  const _Title(this.text);
+  static const _basics = [
+    PageTitle('Button'),
+    _Buttons(),
+    PageTitle('Card'),
+    _Order(),
+    SizedBox(height: 20),
+    _Trip(),
+    PageTitle('Progress'),
+    _Goals(),
+  ];
 
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 40, bottom: 16),
-    child: Semantics(
-      header: true,
-      child: Text(
-        text,
-        style: SquishTheme.of(context)
-            .text(size: 22, lineHeight: 28, weight: FontWeight.w800),
+  List<Widget> get _shape => [
+    const PageTitle('Shape'),
+    SquishCard(
+      title: const Text('Try your own'),
+      description: const Text('Every control follows along.'),
+      child: Column(
+        spacing: 12,
+        children: [
+          SquishSlider(
+            label: 'Depth',
+            showValue: true,
+            value: widget.depth,
+            max: 10,
+            step: 1,
+            format: (value) => '${value.round()}',
+            onChanged: widget.onDepth,
+          ),
+          SquishSlider(
+            label: 'Roundness',
+            showValue: true,
+            value: widget.radius,
+            max: 24,
+            step: 1,
+            format: (value) => '${value.round()}',
+            onChanged: widget.onRadius,
+          ),
+        ],
       ),
     ),
-  );
+    const SizedBox(height: 24),
+    const _Buttons(),
+  ];
 }
 
 /// The seed colours, as keycaps in their own colour.
@@ -419,60 +446,15 @@ class _GoalsState extends State<_Goals> {
     child: Column(
       spacing: 20,
       children: [
-        SquishProgress(
-          value: _books / 12,
-          label: const Text('This year'),
-          showValue: true,
-        ),
+        SquishProgress(value: _books / 12, label: 'This year', showValue: true),
         SquishProgress(
           value: 0.9,
           fill: SquishTheme.of(context).colors.success,
-          label: const Text('Pages today'),
+          label: 'Pages today',
           showValue: true,
         ),
-        const SquishProgress(value: null, label: Text('Looking for books')),
+        const SquishProgress(value: null, label: 'Looking for books'),
       ],
     ),
-  );
-}
-
-class _Stepper extends StatelessWidget {
-  const _Stepper({
-    required this.label,
-    required this.value,
-    required this.step,
-    required this.max,
-    required this.onChanged,
-  });
-
-  final String label;
-  final double value;
-  final double step;
-  final double max;
-  final ValueChanged<double> onChanged;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    spacing: 12,
-    children: [
-      Expanded(
-        child: Text(
-          '$label: ${value.round()}',
-          style: SquishTheme.of(context).text(weight: FontWeight.w700),
-        ),
-      ),
-      SquishButton.icon(
-        variant: SquishButtonVariant.outline,
-        onPressed: value > 0 ? () => onChanged(value - step) : null,
-        icon: const Icon(Icons.remove_rounded),
-        semanticLabel: 'Less ${label.toLowerCase()}',
-      ),
-      SquishButton.icon(
-        variant: SquishButtonVariant.outline,
-        onPressed: value < max ? () => onChanged(value + step) : null,
-        icon: const Icon(Icons.add_rounded),
-        semanticLabel: 'More ${label.toLowerCase()}',
-      ),
-    ],
   );
 }

@@ -1,7 +1,7 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'colors.dart';
+import 'field.dart';
 import 'pressable.dart';
 import 'theme.dart';
 
@@ -144,14 +144,8 @@ class SquishButton extends StatelessWidget {
     // Rows of buttons line up when a ghost button keeps room for the edge.
     final height = size._height + theme.depth;
     final width = onlyIcon ? size._height + theme.depth : 0.0;
-    final phone = switch (defaultTargetPlatform) {
-      TargetPlatform.android ||
-      TargetPlatform.iOS ||
-      TargetPlatform.fuchsia => true,
-      _ => false,
-    };
     double missing(double length) =>
-        phone && length < 48 ? (48 - length) / 2 : 0;
+        touchFirst && length < 48 ? (48 - length) / 2 : 0;
 
     return SquishPressable(
       onPressed: onPressed,

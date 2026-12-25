@@ -3,10 +3,10 @@
 Playful Flutter widgets with real depth. Every control drops the moment you touch
 it and springs back when you let go. One seed colour makes the whole theme.
 
-<img src="https://raw.githubusercontent.com/blankeistein/squish-ui-flutter/main/doc/gallery.png" alt="The gallery app in four colours, with buttons, a card and progress bars" width="830">
+<img src="https://raw.githubusercontent.com/blankeistein/squish-ui-flutter/main/doc/gallery.png" alt="The gallery app in four colours: buttons and cards, a form, a list to choose from, and switches, sliders and tabs" width="830">
 
 This is the Flutter version of [Squish UI](https://github.com/blankeistein/squish-ui)
-for the web. It is new: there are three widgets so far, and names may still change.
+for the web. It is new, and names may still change.
 
 ## Install
 
@@ -60,9 +60,44 @@ SquishCard(
 | `SquishButton.icon` | A square keycap with only an icon. |
 | `SquishCard` | A raised surface with a `title`, `description`, `action` and `footer`. With `onPressed` the whole card is a button. |
 | `SquishProgress` | A bar from 0 to 1. Without a value it keeps moving. |
+| `SquishInput` | A field to type in, with a `label`, `placeholder`, `helper`, `error`, `leading` and `trailing`. |
+| `SquishCheckbox` | A tick, with a label that you can tap too. `null` is partly on. |
+| `SquishSwitch` | On or off. Tap it or slide it. |
+| `SquishRadioCards` | Big cards to choose one of. |
+| `SquishSelect` | Choose one of a list. It comes up from the bottom on a phone, and opens below the button on a larger screen. |
+| `SquishSlider` | Any value between `min` and `max`, or in steps of `step`. |
+| `SquishTabs` | Switches between parts of a screen. `variant` is `keycap` or `line`. |
 | `SquishPressable` | The press itself, for controls of your own. |
 
 The [gallery app](example) shows all of them.
+
+### Forms
+
+Every control works the same way: you keep the `value`, and `onChanged` gives you
+the new one. Without `onChanged` it is disabled.
+
+```dart
+SquishInput(
+  label: 'Email',
+  placeholder: 'you@example.com',
+  keyboardType: TextInputType.emailAddress,
+  error: valid ? null : 'That is not an email address.',
+  onChanged: (text) => setState(() => email = text),
+)
+
+SquishSelect(
+  label: 'Language',
+  placeholder: 'Choose a language',
+  value: language,
+  onChanged: (value) => setState(() => language = value),
+  options: const [
+    SquishOption(value: 'id', label: 'Bahasa Indonesia'),
+    SquishOption(value: 'en', label: 'English'),
+  ],
+)
+```
+
+`SquishRadioCards` and `SquishTabs` take the same `SquishOption`s.
 
 ## Theme
 
@@ -87,7 +122,8 @@ Read the colours for your own widgets with `SquishTheme.of(context).colors`.
 
 - Controls work with a screen reader, and with Enter and Space on a keyboard.
 - Small buttons still react to touch in 48 by 48 pixels on phones.
-- Buttons grow with large text.
+- Arrow keys go through tabs, radio cards, sliders and lists.
+- Everything grows with large text, and works from right to left.
 - Springs are off when someone turns animations off on their phone.
 
 ## Work on it

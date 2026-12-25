@@ -1,13 +1,21 @@
 /// Playful widgets with real depth.
 ///
-/// Put a [SquishTheme] above your app, then use [SquishButton], [SquishCard]
-/// and [SquishProgress] like any other widget.
+/// Put a [SquishTheme] above your app, then use [SquishButton], [SquishCard],
+/// [SquishInput] and the others like any other widget.
 library;
 
 export 'src/button.dart';
 export 'src/card.dart';
+export 'src/checkbox.dart';
 export 'src/colors.dart';
 export 'src/curves.dart';
-export 'src/pressable.dart' show SquishPressable;
+export 'src/input.dart';
+export 'src/option.dart' show SquishOption;
+export 'src/pressable.dart';
 export 'src/progress.dart';
+export 'src/radio_cards.dart';
+export 'src/select.dart';
+export 'src/slider.dart';
+export 'src/switch.dart';
+export 'src/tabs.dart';
 export 'src/theme.dart';
