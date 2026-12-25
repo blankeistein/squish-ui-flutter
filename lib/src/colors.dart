@@ -81,10 +81,8 @@ class SquishColors {
       success = _fill(tokens, 'success'),
       warning = _fill(tokens, 'warning'),
       border = _color(tokens, 'border'),
-      input = Color(
-        0xff000000 | brightOutline(tokens, dark: brightness == Brightness.dark),
-      ),
-      off = _color(tokens, 'input'),
+      input = _color(tokens, 'input'),
+      off = _color(tokens, 'off'),
       ring = _color(tokens, 'ring'),
       chart = List.unmodifiable([
         for (var i = 1; i <= 5; i++) _color(tokens, 'chart-$i'),

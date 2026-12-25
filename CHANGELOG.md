@@ -5,6 +5,7 @@
 - Brighter outlines for fields, checkboxes, radio cards and the slider.
   `SquishColors.input` is now the bright one. `SquishColors.off` is the colour of
   a switch that is off.
+- Icons in radio cards have the main colour.
 
 ## 0.1.0-dev.3
 

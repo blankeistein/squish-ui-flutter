@@ -175,7 +175,7 @@ class _PickerFieldState<R> extends State<PickerField<R>> {
         builder: (context, state) => SquishSurface(
           color: state.hovered ? colors.muted : colors.card,
           borderColor: line,
-          edgeColor: line,
+          edgeColor: _open && widget.error == null ? colors.primary.edge : line,
           radius: theme.radius,
           depth: theme.depth,
           press: state.press,

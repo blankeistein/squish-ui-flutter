@@ -256,20 +256,6 @@ Tokens _series(int first, double popHue, List<_Candidate> options) {
   return {for (var i = 0; i < 5; i++) 'chart-${i + 1}': picked[i]};
 }
 
-/// The outline of controls: as clear as the `input` token, but much brighter. The
-/// web version does not have it.
-int brightOutline(Tokens tokens, {required bool dark}) {
-  final input = _toOklch(tokens['input']!);
-  // A grey seed stays grey.
-  if (input.c < 0.02) return tokens['input']!;
-  return _ensure(
-    dark ? _Oklch(0.64, 0.13, input.h) : _Oklch(0.67, 0.15, input.h),
-    [tokens['background']!, tokens['card']!],
-    3,
-    dark ? 0.01 : -0.01,
-  );
-}
-
 /// Every token for [seed], which is 0xRRGGBB.
 Tokens generateTokens(
   int seed, {
@@ -329,6 +315,12 @@ Tokens generateTokens(
     ..._fill('warning', const _Oklch(0.7, 0.17, 55), label),
     'border': border,
     'input': _ensure(
+      pick(tint(0.67, 0.15), tint(0.64, 0.13)),
+      [background, card],
+      3,
+      away,
+    ),
+    'off': _ensure(
       pick(tint(0.68, 0.06), tint(0.55, 0.06)),
       [background, card],
       3,

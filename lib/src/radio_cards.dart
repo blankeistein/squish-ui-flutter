@@ -150,7 +150,7 @@ class _SquishRadioCardsState<T> extends State<SquishRadioCards<T>> {
             children: [
               if (option.leading case final leading?)
                 IconTheme.merge(
-                  data: IconThemeData(color: colors.primaryText, size: 26),
+                  data: IconThemeData(color: colors.primary.color, size: 26),
                   child: leading,
                 ),
               Expanded(
