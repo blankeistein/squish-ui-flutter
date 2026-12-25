@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.0-dev.3
+
+Everything that opens above the page.
+
+- New: `showSquishDialog`, `showSquishConfirm`, `showSquishSheet`,
+  `showSquishToast`, `SquishCalendar` and `SquishDatePicker`.
+- New: `SquishWords` in the theme, for the few words that widgets say by
+  themselves. English and Indonesian are included.
+- A list or calendar closes the keyboard of a text field before it opens.
+
 ## 0.1.0-dev.2
 
 Everything for a form.

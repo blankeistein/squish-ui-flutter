@@ -3,7 +3,7 @@
 Playful Flutter widgets with real depth. Every control drops the moment you touch
 it and springs back when you let go. One seed colour makes the whole theme.
 
-<img src="https://raw.githubusercontent.com/blankeistein/squish-ui-flutter/main/doc/gallery.png" alt="The gallery app in four colours: buttons and cards, a form, a list to choose from, and switches, sliders and tabs" width="830">
+<img src="https://raw.githubusercontent.com/blankeistein/squish-ui-flutter/main/doc/gallery.png" alt="The gallery app in four colours: buttons and cards, a form, a calendar, and switches, sliders and tabs" width="830">
 
 This is the Flutter version of [Squish UI](https://github.com/blankeistein/squish-ui)
 for the web. It is new, and names may still change.
@@ -67,6 +67,12 @@ SquishCard(
 | `SquishSelect` | Choose one of a list. It comes up from the bottom on a phone, and opens below the button on a larger screen. |
 | `SquishSlider` | Any value between `min` and `max`, or in steps of `step`. |
 | `SquishTabs` | Switches between parts of a screen. `variant` is `keycap` or `line`. |
+| `SquishDatePicker` | A field that opens a calendar, for one day or with `.range` for a first and last day. |
+| `SquishCalendar` | The calendar itself. Tap the month to jump to another month or year. |
+| `showSquishDialog` | A dialog in the middle of the screen, with a `SquishDialog` in it. |
+| `showSquishConfirm` | Asks a question, and gives `true` or `false`. |
+| `showSquishSheet` | A sheet from the bottom that you can drag away, with a `SquishSheet` in it. |
+| `showSquishToast` | A short message at the bottom. New ones stack on top. |
 | `SquishPressable` | The press itself, for controls of your own. |
 
 The [gallery app](example) shows all of them.
@@ -98,6 +104,46 @@ SquishSelect(
 ```
 
 `SquishRadioCards` and `SquishTabs` take the same `SquishOption`s.
+
+### Pop-ups
+
+Dialogs and sheets give what you pass to `Navigator.pop`.
+
+```dart
+final delete = await showSquishConfirm(
+  context,
+  title: 'Delete this photo?',
+  confirm: 'Delete',
+  cancel: 'Keep it',
+  destructive: true,
+);
+```
+
+A toast can change while it is on the screen.
+
+```dart
+final toast = showSquishToast(
+  context,
+  title: 'Sending…',
+  type: SquishToastType.loading,
+);
+await send();
+toast.update(title: 'Sent', type: SquishToastType.success);
+```
+
+They need a `Navigator`, which every `MaterialApp`, `CupertinoApp` and
+`WidgetsApp` has.
+
+### Another language
+
+You write almost all texts yourself. The few words that are left, and the way to
+write dates, come from the theme.
+
+```dart
+SquishThemeData.fromSeed(words: SquishWords.indonesian)
+```
+
+Use `SquishWords(done: 'Klaar', …)` for a language of your own.
 
 ## Theme
 

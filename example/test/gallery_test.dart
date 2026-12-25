@@ -17,7 +17,7 @@ void main() {
       addTearDown(tester.platformDispatcher.clearAllTestValues);
 
       await tester.pumpWidget(const Gallery());
-      for (final page in ['Form', 'Shape', 'Basics']) {
+      for (final page in ['Form', 'Pop-ups', 'Shape', 'Basics']) {
         await tester.tap(find.text(page).first);
         await tester.pump(const Duration(seconds: 1));
         for (var i = 0; i < 14; i++) {

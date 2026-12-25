@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:squish_ui/squish_ui.dart';
 
 import 'form.dart';
+import 'popups.dart';
 
 void main() => runApp(const Gallery());
 
@@ -151,12 +152,14 @@ class _HomeState extends State<_Home> {
                   options: const [
                     SquishOption(value: 0, label: 'Basics'),
                     SquishOption(value: 1, label: 'Form'),
-                    SquishOption(value: 2, label: 'Shape'),
+                    SquishOption(value: 2, label: 'Pop-ups'),
+                    SquishOption(value: 3, label: 'Shape'),
                   ],
                 ),
                 ...switch (_page) {
                   0 => _basics,
                   1 => formPage,
+                  2 => popupsPage,
                   _ => _shape,
                 },
               ],

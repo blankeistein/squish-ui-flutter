@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'colors.dart';
+import 'words.dart';
 
 /// The colour that Squish UI ships with.
 const Color squishMango = Color(0xffffb01f);
@@ -17,6 +18,7 @@ class SquishThemeData {
     this.depth = 5,
     this.fontFamily = 'packages/squish_ui/MPLUSRounded1c',
     this.haptics = true,
+    this.words = const SquishWords(),
   }) : assert(radius >= 0),
        assert(depth >= 0);
 
@@ -29,12 +31,14 @@ class SquishThemeData {
     double depth = 5,
     String? fontFamily = 'packages/squish_ui/MPLUSRounded1c',
     bool haptics = true,
+    SquishWords words = const SquishWords(),
   }) => SquishThemeData(
     colors: SquishColors.fromSeed(seed, brightness: brightness, label: label),
     radius: radius,
     depth: depth,
     fontFamily: fontFamily,
     haptics: haptics,
+    words: words,
   );
 
   /// Every colour.
@@ -55,6 +59,9 @@ class SquishThemeData {
   /// Whether a tap gives a short vibration on phones.
   final bool haptics;
 
+  /// The few words that widgets say by themselves, and how they write dates.
+  final SquishWords words;
+
   /// A copy with some values replaced.
   SquishThemeData copyWith({
     SquishColors? colors,
@@ -62,12 +69,14 @@ class SquishThemeData {
     double? depth,
     String? fontFamily,
     bool? haptics,
+    SquishWords? words,
   }) => SquishThemeData(
     colors: colors ?? this.colors,
     radius: radius ?? this.radius,
     depth: depth ?? this.depth,
     fontFamily: fontFamily ?? this.fontFamily,
     haptics: haptics ?? this.haptics,
+    words: words ?? this.words,
   );
 
   /// A text style in the font of this theme. [size] and [lineHeight] are in
@@ -95,10 +104,12 @@ class SquishThemeData {
       other.radius == radius &&
       other.depth == depth &&
       other.fontFamily == fontFamily &&
-      other.haptics == haptics;
+      other.haptics == haptics &&
+      other.words == words;
 
   @override
-  int get hashCode => Object.hash(colors, radius, depth, fontFamily, haptics);
+  int get hashCode =>
+      Object.hash(colors, radius, depth, fontFamily, haptics, words);
 }
 
 /// Gives a [SquishThemeData] to the widgets below it.
@@ -116,7 +127,7 @@ class SquishThemeData {
 ///   ),
 /// )
 /// ```
-class SquishTheme extends InheritedWidget {
+class SquishTheme extends InheritedTheme {
   /// Creates a theme for [child].
   const SquishTheme({super.key, required this.data, required super.child});
 
@@ -131,6 +142,10 @@ class SquishTheme extends InheritedWidget {
         brightness:
             MediaQuery.maybePlatformBrightnessOf(context) ?? Brightness.light,
       );
+
+  @override
+  Widget wrap(BuildContext context, Widget child) =>
+      SquishTheme(data: data, child: child);
 
   @override
   bool updateShouldNotify(SquishTheme oldWidget) => data != oldWidget.data;

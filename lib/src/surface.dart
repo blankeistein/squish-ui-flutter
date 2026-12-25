@@ -203,7 +203,7 @@ class _RenderSurface extends RenderShiftedBox {
     );
     final canvas = context.canvas;
     final edge = _depth * (1 - _config.press.value);
-    if (edge > 0) {
+    if (edge > 0 && _config.edgeColor.a > 0) {
       // Cut the face out, so no edge colour shines through its smooth corners.
       canvas.drawPath(
         Path.combine(
