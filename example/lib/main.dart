@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:squish_ui/squish_ui.dart';
 
+import 'display.dart';
 import 'form.dart';
 import 'popups.dart';
 
@@ -106,11 +107,43 @@ class _HomeState extends State<_Home> {
     final dark = theme.colors.brightness == Brightness.dark;
 
     return Scaffold(
+      bottomNavigationBar: SquishNavBar(
+        value: _page,
+        onChanged: (page) => setState(() => _page = page),
+        semanticLabel: 'Pages',
+        items: const [
+          SquishNavItem(
+            value: 0,
+            label: 'Basics',
+            icon: Icon(Icons.widgets_outlined),
+            chosenIcon: Icon(Icons.widgets_rounded),
+          ),
+          SquishNavItem(
+            value: 1,
+            label: 'Form',
+            icon: Icon(Icons.edit_outlined),
+            chosenIcon: Icon(Icons.edit_rounded),
+          ),
+          SquishNavItem(
+            value: 2,
+            label: 'Pop-ups',
+            icon: Icon(Icons.chat_bubble_outline_rounded),
+            chosenIcon: Icon(Icons.chat_bubble_rounded),
+          ),
+          SquishNavItem(
+            value: 3,
+            label: 'Shape',
+            icon: Icon(Icons.tune_rounded),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
             child: ListView(
+              // Every page remembers how far you scrolled.
+              key: PageStorageKey(_page),
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 40),
               children: [
                 Row(
@@ -143,19 +176,6 @@ class _HomeState extends State<_Home> {
                 ),
                 const SizedBox(height: 16),
                 _Colours(seed: widget.seed, onSeed: widget.onSeed),
-                const SizedBox(height: 24),
-                SquishTabs(
-                  value: _page,
-                  onChanged: (page) => setState(() => _page = page),
-                  expand: true,
-                  semanticLabel: 'Pages',
-                  options: const [
-                    SquishOption(value: 0, label: 'Basics'),
-                    SquishOption(value: 1, label: 'Form'),
-                    SquishOption(value: 2, label: 'Pop-ups'),
-                    SquishOption(value: 3, label: 'Shape'),
-                  ],
-                ),
                 ...switch (_page) {
                   0 => _basics,
                   1 => formPage,
@@ -179,6 +199,7 @@ class _HomeState extends State<_Home> {
     _Trip(),
     PageTitle('Progress'),
     _Goals(),
+    ...displayParts,
   ];
 
   List<Widget> get _shape => [

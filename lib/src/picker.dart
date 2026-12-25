@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'curves.dart';
 import 'field.dart';
 import 'glyph.dart';
-import 'popup.dart';
+import 'opener.dart';
 import 'press.dart';
 import 'surface.dart';
 import 'theme.dart';
@@ -80,69 +80,15 @@ class PickerField<R> extends StatefulWidget {
   State<PickerField<R>> createState() => _PickerFieldState<R>();
 }
 
-class _PickerFieldState<R> extends State<PickerField<R>> {
-  PopupPanelRoute<R>? _route;
-  bool get _open => _route != null;
-
-  bool _active = true;
-  Rect _place = Rect.zero;
-
-  @override
-  void activate() {
-    super.activate();
-    _active = true;
-  }
-
-  @override
-  void deactivate() {
-    _active = false;
-    super.deactivate();
-  }
-
-  @override
-  void dispose() {
-    // Without the button there is nothing left to choose for.
-    if (_route case final route?) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (route.isActive) route.navigator?.removeRoute(route);
-      });
-    }
-    super.dispose();
-  }
-
-  /// Where the button is in [navigator], or where it was.
-  Rect _find(NavigatorState navigator) {
-    if (!_active) return _place;
-    final button = context.findRenderObject()! as RenderBox;
-    final screen = navigator.context.findRenderObject()! as RenderBox;
-    return _place =
-        button.localToGlobal(Offset.zero, ancestor: screen) & button.size;
-  }
-
+class _PickerFieldState<R> extends State<PickerField<R>> with OpensPanel {
   Future<void> _show() async {
-    if (_open) return;
-    // Or the keyboard would come back afterwards.
-    final focus = FocusManager.instance.primaryFocus;
-    if (focus?.context?.findAncestorStateOfType<EditableTextState>() != null) {
-      focus!.unfocus();
-    }
-    final navigator = Navigator.of(context, rootNavigator: true);
-    final sheet = isNarrow(context);
-    final route = PopupPanelRoute<R>(
-      context: context,
-      navigator: navigator,
-      place: sheet ? PopupPlace.bottom : PopupPlace.anchor,
+    final picked = await openPanel<R>(
       label: widget.semanticLabel ?? widget.label ?? widget.placeholder,
-      anchor: () => _find(navigator),
       height: widget.height,
       fill: widget.fill,
-      builder: (context) => widget.builder(context, sheet: sheet),
+      builder: widget.builder,
     );
-    setState(() => _route = route);
-    final picked = await navigator.push(route);
-    if (!mounted) return;
-    setState(() => _route = null);
-    if (picked != null) widget.onPicked?.call(picked);
+    if (picked != null && mounted) widget.onPicked?.call(picked);
   }
 
   @override
@@ -153,7 +99,7 @@ class _PickerFieldState<R> extends State<PickerField<R>> {
     final text = widget.text;
     final line = widget.error != null
         ? colors.destructive.color
-        : _open
+        : isOpen
         ? colors.primary.color
         : colors.input;
 
@@ -165,9 +111,9 @@ class _PickerFieldState<R> extends State<PickerField<R>> {
       onLabelTap: _show,
       child: PressDetector(
         onPressed: widget.enabled ? _show : null,
-        latched: _open,
+        latched: isOpen,
         button: true,
-        expanded: _open,
+        expanded: isOpen,
         semanticLabel: widget.semanticLabel ?? widget.label,
         semanticValue: text ?? widget.placeholder,
         focusNode: widget.focusNode,
@@ -175,7 +121,9 @@ class _PickerFieldState<R> extends State<PickerField<R>> {
         builder: (context, state) => SquishSurface(
           color: state.hovered ? colors.muted : colors.card,
           borderColor: line,
-          edgeColor: _open && widget.error == null ? colors.primary.edge : line,
+          edgeColor: isOpen && widget.error == null
+              ? colors.primary.edge
+              : line,
           radius: theme.radius,
           depth: theme.depth,
           press: state.press,
@@ -210,7 +158,7 @@ class _PickerFieldState<R> extends State<PickerField<R>> {
                     ),
                     if (widget.chevron)
                       AnimatedRotation(
-                        turns: _open ? 0.5 : 0,
+                        turns: isOpen ? 0.5 : 0,
                         curve: SquishCurves.squish,
                         duration: Duration(milliseconds: still ? 0 : 300),
                         child: GlyphIcon(

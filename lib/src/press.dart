@@ -75,6 +75,7 @@ class PressDetector extends StatefulWidget {
     required this.onPressed,
     this.latched = false,
     this.padding = EdgeInsets.zero,
+    this.motion,
     this.focusNode,
     this.autofocus = false,
     this.button = false,
@@ -98,6 +99,10 @@ class PressDetector extends StatefulWidget {
 
   /// Space around it that also reacts to touch.
   final EdgeInsetsGeometry padding;
+
+  /// Moves something larger than the part that you can press. Whoever made it
+  /// also has to dispose of it.
+  final PressMotion? motion;
 
   /// Controls the keyboard focus.
   final FocusNode? focusNode;
@@ -151,7 +156,7 @@ class _PressDetectorState extends State<PressDetector>
   /// inside a pressable card would press the card as well.
   static final _taken = <int>{};
 
-  late final _motion = PressMotion(this, rest: _rest);
+  late final _motion = widget.motion ?? PressMotion(this, rest: _rest);
 
   int? _pointer;
   Offset _start = Offset.zero;
@@ -182,7 +187,7 @@ class _PressDetectorState extends State<PressDetector>
   void dispose() {
     _letGo();
     _timer?.cancel();
-    _motion.dispose();
+    if (widget.motion == null) _motion.dispose();
     super.dispose();
   }
 

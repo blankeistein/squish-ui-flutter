@@ -7,6 +7,8 @@ import 'form.dart';
 const popupsPage = [
   PageTitle('Dialog'),
   _Dialogs(),
+  PageTitle('Dropdown menu'),
+  _Menus(),
   PageTitle('Bottom sheet'),
   _Sheets(),
   PageTitle('Toast'),
@@ -100,6 +102,107 @@ class _DialogsState extends State<_Dialogs> {
         child: const Text('Delete photo'),
       ),
     ],
+  );
+}
+
+class _Menus extends StatefulWidget {
+  const _Menus();
+
+  @override
+  State<_Menus> createState() => _MenusState();
+}
+
+class _MenusState extends State<_Menus> {
+  String _sort = 'new';
+  bool _names = true;
+  bool _places = false;
+
+  @override
+  Widget build(BuildContext context) => SquishCard(
+    title: const Text('Holiday photos'),
+    description: Text(
+      [
+        _sort == 'new' ? 'Newest first' : 'Oldest first',
+        if (_names) 'with names',
+        if (_places) 'with places',
+      ].join(', '),
+    ),
+    action: SquishMenu(
+      title: 'Holiday photos',
+      items: [
+        SquishMenuItem(
+          label: 'Share',
+          leading: const Icon(Icons.ios_share_rounded),
+          onPressed: () => showSquishToast(context, title: 'Link copied'),
+        ),
+        SquishMenuItem(
+          label: 'Rename',
+          leading: const Icon(Icons.edit_rounded),
+          onPressed: () => showSquishToast(context, title: 'Renamed'),
+        ),
+        const SquishMenuItem(
+          label: 'Download',
+          leading: Icon(Icons.download_rounded),
+          onPressed: null,
+        ),
+        const SquishMenuDivider(),
+        SquishMenuItem(
+          label: 'Delete',
+          leading: const Icon(Icons.delete_rounded),
+          destructive: true,
+          onPressed: () => showSquishToast(
+            context,
+            title: 'Photos deleted',
+            action: 'Undo',
+            onAction: () {},
+          ),
+        ),
+      ],
+      builder: (context, show, open) => SquishButton.icon(
+        size: SquishButtonSize.small,
+        variant: SquishButtonVariant.outline,
+        icon: const Icon(Icons.more_horiz_rounded),
+        semanticLabel: 'More',
+        latched: open,
+        onPressed: show,
+      ),
+    ),
+    child: Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: SquishMenu(
+        title: 'View',
+        items: [
+          const SquishMenuLabel('Sort'),
+          SquishMenuChoice(
+            value: _sort,
+            onChanged: (sort) => setState(() => _sort = sort),
+            options: const [
+              SquishOption(value: 'new', label: 'Newest first'),
+              SquishOption(value: 'old', label: 'Oldest first'),
+            ],
+          ),
+          const SquishMenuDivider(),
+          const SquishMenuLabel('Show'),
+          SquishMenuCheck(
+            label: 'Names',
+            value: _names,
+            onChanged: (names) => setState(() => _names = names),
+          ),
+          SquishMenuCheck(
+            label: 'Places',
+            value: _places,
+            onChanged: (places) => setState(() => _places = places),
+          ),
+        ],
+        builder: (context, show, open) => SquishButton(
+          variant: SquishButtonVariant.secondary,
+          trailing: const Icon(Icons.expand_more_rounded),
+          latched: open,
+          onPressed: show,
+          child: const Text('View'),
+        ),
+      ),
+    ),
   );
 }
 

@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'button.dart';
 import 'colors.dart';
 import 'glyph.dart';
+import 'nav_bar.dart';
 import 'surface.dart';
 import 'theme.dart';
 
@@ -66,7 +67,8 @@ SquishToast showSquishToast(
   VoidCallback? onAction,
   Duration? duration,
 }) {
-  final overlay = Navigator.of(context, rootNavigator: true).overlay!;
+  final navigator = Navigator.of(context, rootNavigator: true);
+  final overlay = navigator.overlay!;
   final toast =
       SquishToast._(
         InheritedTheme.capture(from: context, to: overlay.context),
@@ -79,7 +81,9 @@ SquishToast showSquishToast(
         onAction: onAction,
         duration: duration,
       );
-  (_Host.of[overlay] ??= _Host(overlay)).add(toast);
+  (_Host.of[overlay] ??= _Host(overlay))
+    ..room = SquishNavBar.heightAtBottom(navigator)
+    ..add(toast);
   return toast;
 }
 
@@ -143,6 +147,9 @@ class _Host {
   final _toasts = <SquishToast>[];
   OverlayEntry? _entry;
 
+  /// The height of the navigation bar below the toasts.
+  double room = 0;
+
   void add(SquishToast toast) {
     _toasts.insert(0, toast);
     if (_entry case final entry?) {
@@ -152,7 +159,8 @@ class _Host {
     // The navigator keeps this above the pages and dialogs that open later.
     overlay.insert(
       _entry = OverlayEntry(
-        builder: (context) => _Stack(toasts: [..._toasts], onGone: _remove),
+        builder: (context) =>
+            _Stack(toasts: [..._toasts], room: room, onGone: _remove),
       ),
     );
   }
@@ -174,10 +182,15 @@ class _Host {
 /// All toasts on top of each other. They spread out when you point at them, or
 /// tap them.
 class _Stack extends StatefulWidget {
-  const _Stack({required this.toasts, required this.onGone});
+  const _Stack({
+    required this.toasts,
+    required this.room,
+    required this.onGone,
+  });
 
   /// The newest first.
   final List<SquishToast> toasts;
+  final double room;
   final ValueChanged<SquishToast> onGone;
 
   @override
@@ -223,11 +236,19 @@ class _StackState extends State<_Stack> {
         ? above - 12
         : front + math.min(open.length, _most) * 12;
 
+    // The bar already keeps away from the edge of the screen, and is itself
+    // below the keyboard.
+    final bottom = math.max(
+      widget.room,
+      screen.padding.bottom + screen.viewInsets.bottom,
+    );
     return Padding(
-      padding:
-          screen.padding +
-          screen.viewInsets +
-          const EdgeInsets.fromLTRB(16, 16, 16, 16),
+      padding: EdgeInsets.fromLTRB(
+        screen.padding.left + screen.viewInsets.left + 16,
+        screen.padding.top + screen.viewInsets.top + 16,
+        screen.padding.right + screen.viewInsets.right + 16,
+        bottom + 16,
+      ),
       child: Align(
         alignment: wide
             ? AlignmentDirectional.bottomEnd

@@ -459,13 +459,20 @@ class _AnchorLayout extends SingleChildLayoutDelegate {
       );
 
   @override
-  Offset getPositionForChild(Size size, Size childSize) => Offset(
-    (ltr ? anchor.left : anchor.right - childSize.width).clamp(
-      safe.left,
-      math.max(safe.left, safe.right - childSize.width),
-    ),
-    down ? anchor.bottom + _gap : anchor.top - _gap - childSize.height,
-  );
+  Offset getPositionForChild(Size size, Size childSize) {
+    final width = childSize.width;
+    final left = anchor.left;
+    final right = anchor.right - width;
+    // Lines up with the start of the control, or with its end when there is no
+    // room for that.
+    final x = ltr
+        ? (left + width <= safe.right ? left : right)
+        : (right >= safe.left ? right : left);
+    return Offset(
+      x.clamp(safe.left, math.max(safe.left, safe.right - width)),
+      down ? anchor.bottom + _gap : anchor.top - _gap - childSize.height,
+    );
+  }
 
   @override
   bool shouldRelayout(_AnchorLayout old) =>

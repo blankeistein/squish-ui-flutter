@@ -66,6 +66,7 @@ class SquishButton extends StatelessWidget {
     required this.onPressed,
     this.variant = SquishButtonVariant.primary,
     this.size = SquishButtonSize.medium,
+    this.latched = false,
     this.leading,
     this.trailing,
     this.semanticLabel,
@@ -81,6 +82,7 @@ class SquishButton extends StatelessWidget {
     required this.onPressed,
     this.variant = SquishButtonVariant.primary,
     this.size = SquishButtonSize.medium,
+    this.latched = false,
     required Widget icon,
     required String this.semanticLabel,
     this.focusNode,
@@ -97,6 +99,9 @@ class SquishButton extends StatelessWidget {
 
   /// The size.
   final SquishButtonSize size;
+
+  /// Whether it stays halfway down, for something that is on or open.
+  final bool latched;
 
   /// Before the [child], usually an [Icon].
   final Widget? leading;
@@ -155,6 +160,7 @@ class SquishButton extends StatelessWidget {
       hoverColor: ghost || outline ? colors.muted : _brighter(fill.color),
       pressedColor: ghost ? colors.secondary.color : null,
       depth: ghost ? 0 : null,
+      latched: latched,
       touchPadding:
           EdgeInsets.symmetric(
             vertical: missing(height),

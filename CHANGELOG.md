@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.0-dev.5
+
+The rest of what most apps need.
+
+- New: `SquishBadge`, `SquishAvatar`, `SquishAvatarGroup`, `SquishAccordion`,
+  `SquishMenu` and `SquishNavBar`.
+- `SquishButton` has `latched`, to stay halfway down while something is open.
+- Toasts go above a `SquishNavBar` at the bottom of the screen.
+- What opens next to a control lines up with its end when there is no room at its
+  start.
+
 ## 0.1.0-dev.4
 
 - Brighter outlines for fields, checkboxes, radio cards and the slider.

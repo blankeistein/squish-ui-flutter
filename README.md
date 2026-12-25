@@ -3,7 +3,7 @@
 Playful Flutter widgets with real depth. Every control drops the moment you touch
 it and springs back when you let go. One seed colour makes the whole theme.
 
-<img src="https://raw.githubusercontent.com/blankeistein/squish-ui-flutter/main/doc/gallery.png" alt="The gallery app in four colours: buttons and cards, a form, a calendar, and switches, sliders and tabs" width="830">
+<img src="https://raw.githubusercontent.com/blankeistein/squish-ui-flutter/main/doc/gallery.png" alt="The gallery app in four colours: buttons, a form, a menu that came up from the bottom, and avatars with an accordion above the navigation bar" width="830">
 
 This is the Flutter version of [Squish UI](https://github.com/blankeistein/squish-ui)
 for the web. It is new, and names may still change.
@@ -67,6 +67,12 @@ SquishCard(
 | `SquishSelect` | Choose one of a list. It comes up from the bottom on a phone, and opens below the button on a larger screen. |
 | `SquishSlider` | Any value between `min` and `max`, or in steps of `step`. |
 | `SquishTabs` | Switches between parts of a screen. `variant` is `keycap` or `line`. |
+| `SquishNavBar` | The main places of an app, at the bottom of the screen. A keycap slides to the chosen one. |
+| `SquishMenu` | A list of actions behind a button, with ticks and choices if you like. It comes up from the bottom on a phone. |
+| `SquishAccordion` | Cards that open when you press them, such as questions and answers. |
+| `SquishBadge` | A small label or number in one of seven looks. |
+| `SquishAvatar` | A round picture, or initials when there is none. `status` adds a dot. |
+| `SquishAvatarGroup` | Avatars that overlap. With `max` the last one counts the rest. |
 | `SquishDatePicker` | A field that opens a calendar, for one day or with `.range` for a first and last day. |
 | `SquishCalendar` | The calendar itself. Tap the month to jump to another month or year. |
 | `showSquishDialog` | A dialog in the middle of the screen, with a `SquishDialog` in it. |
@@ -134,6 +140,45 @@ toast.update(title: 'Sent', type: SquishToastType.success);
 They need a `Navigator`, which every `MaterialApp`, `CupertinoApp` and
 `WidgetsApp` has.
 
+### Menus
+
+You build the button, so anything can open a menu.
+
+```dart
+SquishMenu(
+  title: 'Holiday photos',
+  items: [
+    SquishMenuItem(label: 'Rename', onPressed: rename),
+    SquishMenuCheck(label: 'Show names', value: names, onChanged: showNames),
+    const SquishMenuDivider(),
+    SquishMenuItem(label: 'Delete', destructive: true, onPressed: delete),
+  ],
+  builder: (context, show, open) => SquishButton.icon(
+    variant: SquishButtonVariant.outline,
+    icon: const Icon(Icons.more_horiz),
+    semanticLabel: 'More',
+    latched: open,
+    onPressed: show,
+  ),
+)
+```
+
+### Navigation
+
+```dart
+Scaffold(
+  body: pages[page],
+  bottomNavigationBar: SquishNavBar(
+    value: page,
+    onChanged: (value) => setState(() => page = value),
+    items: const [
+      SquishNavItem(value: 0, label: 'Home', icon: Icon(Icons.home)),
+      SquishNavItem(value: 1, label: 'Chat', icon: Icon(Icons.forum), badge: '3'),
+    ],
+  ),
+)
+```
+
 ### Another language
 
 You write almost all texts yourself. The few words that are left, and the way to
@@ -168,7 +213,8 @@ Read the colours for your own widgets with `SquishTheme.of(context).colors`.
 
 - Controls work with a screen reader, and with Enter and Space on a keyboard.
 - Small buttons still react to touch in 48 by 48 pixels on phones.
-- Arrow keys go through tabs, radio cards, sliders and lists.
+- Arrow keys go through tabs, radio cards, sliders, lists, menus and the
+  navigation bar.
 - Everything grows with large text, and works from right to left.
 - Springs are off when someone turns animations off on their phone.
 

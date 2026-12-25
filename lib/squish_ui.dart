@@ -4,6 +4,9 @@
 /// [SquishInput] and the others like any other widget.
 library;
 
+export 'src/accordion.dart';
+export 'src/avatar.dart';
+export 'src/badge.dart';
 export 'src/button.dart';
 export 'src/calendar.dart';
 export 'src/card.dart';
@@ -13,6 +16,8 @@ export 'src/curves.dart';
 export 'src/date_picker.dart';
 export 'src/dialog.dart';
 export 'src/input.dart';
+export 'src/menu.dart';
+export 'src/nav_bar.dart';
 export 'src/option.dart' show SquishOption;
 export 'src/pressable.dart';
 export 'src/progress.dart';

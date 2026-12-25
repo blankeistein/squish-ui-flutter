@@ -1,10 +1,8 @@
-import 'dart:async';
-
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'glyph.dart';
 import 'option.dart';
+import 'option_list.dart';
 import 'picker.dart';
 import 'press.dart';
 import 'theme.dart';
@@ -93,164 +91,40 @@ class SquishSelect<T> extends StatelessWidget {
       onPicked: (picked) {
         if (picked.$1 != value) onChanged?.call(picked.$1);
       },
-      builder: (context, {required sheet}) {
-        final list = _Options<T>(
+      builder: (context, {required sheet}) => PanelList(
+        sheet: sheet,
+        title: label,
+        child: OptionList(
           options: options,
-          value: value,
-          large: sheet,
-          onPicked: (value) => Navigator.pop(context, (value,)),
-        );
-        if (!sheet) {
-          return SingleChildScrollView(
-            padding: const EdgeInsets.all(4),
-            child: list,
-          );
-        }
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (label case final label?)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(22, 4, 22, 8),
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    label,
-                    style: SquishTheme.of(
-                      context,
-                    ).text(size: 20, lineHeight: 26, weight: FontWeight.w800),
-                  ),
-                ),
+          chosen: index,
+          builder: (nodes) => [
+            for (final (i, option) in options.indexed)
+              PressDetector(
+                onPressed: option.enabled
+                    ? () => Navigator.pop(context, (option.value,))
+                    : null,
+                focusNode: nodes[i],
+                button: true,
+                selected: i == index,
+                exclusive: true,
+                builder: (context, state) =>
+                    _row(context, option, state, large: sheet),
               ),
-            Flexible(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(10, 0, 10, 12),
-                child: list,
-              ),
-            ),
           ],
-        );
-      },
+        ),
+      ),
     );
   }
-}
 
-/// The list itself.
-class _Options<T> extends StatefulWidget {
-  const _Options({
-    required this.options,
-    required this.value,
-    required this.large,
-    required this.onPicked,
-  });
-
-  final List<SquishOption<T>> options;
-  final T? value;
-  final bool large;
-  final ValueChanged<T> onPicked;
-
-  @override
-  State<_Options<T>> createState() => _OptionsState<T>();
-}
-
-class _OptionsState<T> extends State<_Options<T>> {
-  final _focus = OptionFocus();
-
-  @override
-  void initState() {
-    super.initState();
-    final chosen = widget.options.indexWhere((o) => o.value == widget.value);
-    _focus.update(widget.options, chosen);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final home = _focus.nodes.where((node) => !node.skipTraversal);
-      if (!mounted || home.isEmpty) return;
-      home.first.requestFocus();
-      if (chosen >= 0) _reveal(home.first, alignment: 0.5);
-    });
-  }
-
-  @override
-  void dispose() {
-    _focus.dispose();
-    super.dispose();
-  }
-
-  void _reveal(FocusNode node, {required double alignment}) {
-    if (node.context case final context?) {
-      unawaited(Scrollable.ensureVisible(context, alignment: alignment));
-    }
-  }
-
-  void _step(int index) {
-    final node = _focus.nodes[index];
-    if (node.context case final context?) {
-      // Only scrolls when it is out of view.
-      for (final policy in [
-        ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
-        ScrollPositionAlignmentPolicy.keepVisibleAtStart,
-      ]) {
-        unawaited(Scrollable.ensureVisible(context, alignmentPolicy: policy));
-      }
-    }
-  }
-
-  KeyEventResult _onKey(FocusNode _, KeyEvent event) {
-    final options = widget.options;
-    final result = _focus.onKey(
-      event,
-      options,
-      direction: Directionality.of(context),
-      onMove: _step,
-    );
-    // Typing a letter goes to the next option that starts with it.
-    final letter = event.character?.toLowerCase().trim() ?? '';
-    if (result == KeyEventResult.handled ||
-        event is! KeyDownEvent ||
-        letter.isEmpty) {
-      return result;
-    }
-    final from = _focus.nodes.indexWhere((node) => node.hasFocus);
-    for (var i = 1; i <= options.length; i++) {
-      final to = (from + i) % options.length;
-      if (options[to].enabled &&
-          options[to].label.toLowerCase().startsWith(letter)) {
-        _focus.nodes[to].requestFocus();
-        _step(to);
-        return KeyEventResult.handled;
-      }
-    }
-    return KeyEventResult.ignored;
-  }
-
-  @override
-  Widget build(BuildContext context) => Focus(
-    canRequestFocus: false,
-    skipTraversal: true,
-    onKeyEvent: _onKey,
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final (i, option) in widget.options.indexed)
-          PressDetector(
-            onPressed: option.enabled
-                ? () => widget.onPicked(option.value)
-                : null,
-            focusNode: _focus.nodes[i],
-            button: true,
-            selected: option.value == widget.value,
-            exclusive: true,
-            builder: (context, state) => _row(option, state),
-          ),
-      ],
-    ),
-  );
-
-  Widget _row(SquishOption<T> option, PressState state) {
+  Widget _row(
+    BuildContext context,
+    SquishOption<T> option,
+    PressState state, {
+    required bool large,
+  }) {
     final theme = SquishTheme.of(context);
     final colors = theme.colors;
-    final chosen = option.value == widget.value;
+    final chosen = option.value == value;
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -260,7 +134,7 @@ class _OptionsState<T> extends State<_Options<T>> {
             : null,
       ),
       child: ConstrainedBox(
-        constraints: BoxConstraints(minHeight: widget.large ? 52 : 44),
+        constraints: BoxConstraints(minHeight: large ? 52 : 44),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           child: Row(

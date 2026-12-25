@@ -4,6 +4,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 
 import 'groove.dart';
+import 'keycap.dart';
 import 'option.dart';
 import 'press.dart';
 import 'theme.dart';
@@ -64,22 +65,9 @@ class SquishTabs<T> extends StatefulWidget {
   State<SquishTabs<T>> createState() => _SquishTabsState<T>();
 }
 
-class _SquishTabsState<T> extends State<SquishTabs<T>>
-    with SingleTickerProviderStateMixin {
-  static const _curve = Cubic(0.34, 1.15, 0.64, 1);
-
+class _SquishTabsState<T> extends State<SquishTabs<T>> {
   final _focus = OptionFocus();
-  final _row = GlobalKey();
   final _tabs = <GlobalKey>[];
-  late final _move = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 300),
-    value: 1,
-  );
-
-  /// Where the keycap comes from, and where it was drawn last.
-  Rect? _from;
-  Rect? _shown;
 
   int get _chosen =>
       widget.options.indexWhere((option) => option.value == widget.value);
@@ -88,19 +76,12 @@ class _SquishTabsState<T> extends State<SquishTabs<T>>
   void didUpdateWidget(SquishTabs<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.value == widget.value) return;
-    _from = _shown;
-    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
-      _move.value = 1;
-    } else {
-      unawaited(_move.forward(from: 0));
-    }
     WidgetsBinding.instance.addPostFrameCallback((_) => _reveal());
   }
 
   @override
   void dispose() {
     _focus.dispose();
-    _move.dispose();
     super.dispose();
   }
 
@@ -120,15 +101,6 @@ class _SquishTabsState<T> extends State<SquishTabs<T>>
     );
   }
 
-  /// Where the keycap is. Only works while painting, when every size is known.
-  Rect? _place() {
-    if (_chosen < 0) return _shown = null;
-    final row = _row.currentContext!.findRenderObject()! as RenderBox;
-    final tab = _tabs[_chosen].currentContext!.findRenderObject()! as RenderBox;
-    final to = tab.localToGlobal(Offset.zero, ancestor: row) & tab.size;
-    return _shown = Rect.lerp(_from ?? to, to, _curve.transform(_move.value));
-  }
-
   void _choose(int index) {
     final value = widget.options[index].value;
     if (value != widget.value) widget.onChanged(value);
@@ -146,16 +118,14 @@ class _SquishTabsState<T> extends State<SquishTabs<T>>
       _tabs.add(GlobalKey());
     }
 
-    Widget row = CustomPaint(
-      key: _row,
-      painter: _KeycapPainter(
-        place: _place,
-        move: _move,
-        color: colors.primary.color,
-        edge: keycap ? colors.primary.edge : null,
-        depth: theme.smallDepth,
-        radius: theme.radius * 0.8,
-      ),
+    Widget row = SlidingKeycap(
+      value: widget.value,
+      chosen: chosen,
+      keys: _tabs,
+      color: colors.primary.color,
+      edge: keycap ? colors.primary.edge : null,
+      depth: theme.smallDepth,
+      radius: theme.radius * 0.8,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         spacing: keycap ? 0 : 4,
@@ -292,56 +262,4 @@ class _SquishTabsState<T> extends State<SquishTabs<T>>
       },
     );
   }
-}
-
-class _KeycapPainter extends CustomPainter {
-  _KeycapPainter({
-    required this.place,
-    required Listenable move,
-    required this.color,
-    required this.edge,
-    required this.depth,
-    required this.radius,
-  }) : super(repaint: move);
-
-  final Rect? Function() place;
-  final Color color;
-
-  /// The side of the keycap, or null for a line.
-  final Color? edge;
-  final double depth;
-  final double radius;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final box = place();
-    if (box == null) return;
-    if (edge case final edge?) {
-      final face = RRect.fromLTRBR(
-        box.left,
-        box.top,
-        box.right,
-        box.bottom - depth,
-        Radius.circular(radius),
-      );
-      canvas
-        ..drawRRect(face.shift(Offset(0, depth)), Paint()..color = edge)
-        ..drawRRect(face, Paint()..color = color);
-    } else {
-      canvas.drawRRect(
-        RRect.fromLTRBR(
-          box.left,
-          box.bottom - 6,
-          box.right,
-          box.bottom,
-          const Radius.circular(3),
-        ),
-        Paint()..color = color,
-      );
-    }
-  }
-
-  // The tabs may have moved.
-  @override
-  bool shouldRepaint(_KeycapPainter old) => true;
 }
