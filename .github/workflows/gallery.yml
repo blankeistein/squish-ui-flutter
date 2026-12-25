@@ -1,0 +1,87 @@
+name: Gallery
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gallery
+  cancel-in-progress: true
+
+jobs:
+  # Download it from the run page, unzip it and open it on an Android phone.
+  android:
+    name: Android app
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Install Flutter
+        run: |
+          git clone --quiet --depth 1 --branch 3.50.4 https://github.com/flutter/flutter "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter build apk --release --target-platform android-arm64
+        working-directory: example
+      - uses: actions/upload-artifact@v7
+        with:
+          name: squish-ui-gallery-android
+          path: example/build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 30
+          if-no-files-found: error
+
+  web:
+    name: Website
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      pages: ${{ steps.pages.outputs.on }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install Flutter
+        run: |
+          git clone --quiet --depth 1 --branch 3.50.4 https://github.com/flutter/flutter "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter build web --release --no-web-resources-cdn --base-href "/${{ github.event.repository.name }}/"
+        working-directory: example
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: example/build/web
+      # Turn it on once: Settings, Pages, Source, GitHub Actions.
+      - name: See if GitHub Pages is on
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          on=$(gh api "repos/$GITHUB_REPOSITORY" --jq .has_pages)
+          echo "on=$on" >> "$GITHUB_OUTPUT"
+          if [ "$on" != true ]; then
+            echo "::notice::GitHub Pages is off, so the gallery is not published. Turn it on in Settings, Pages, with GitHub Actions as the source, and run this again."
+          fi
+
+  publish:
+    name: Publish website
+    needs: web
+    if: needs.web.outputs.pages == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

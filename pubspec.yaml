@@ -1,0 +1,32 @@
+name: squish_ui
+description: Playful Flutter widgets with real depth. Every control drops when pressed and springs back, and one seed colour makes the whole theme.
+version: 0.1.0-dev.1
+repository: https://github.com/blankeistein/squish-ui-flutter
+issue_tracker: https://github.com/blankeistein/squish-ui-flutter/issues
+topics: [ui, widget, theme, design-system]
+
+environment:
+  sdk: ^3.8.0
+  flutter: ">=3.32.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  fonts:
+    - family: MPLUSRounded1c
+      fonts:
+        - asset: fonts/MPLUSRounded1c-Medium.ttf
+          weight: 500
+        - asset: fonts/MPLUSRounded1c-Bold.ttf
+          weight: 700
+        - asset: fonts/MPLUSRounded1c-ExtraBold.ttf
+          weight: 800
+        - asset: fonts/MPLUSRounded1c-Black.ttf
+          weight: 900

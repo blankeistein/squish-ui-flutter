@@ -1,0 +1,60 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A new push to a pull request stops the checks of the push before it.
+concurrency:
+  group: checks-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  code:
+    name: Code
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install Flutter
+        run: |
+          git clone --quiet --depth 1 --branch 3.50.4 https://github.com/flutter/flutter "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter pub get
+
+      # Every check runs, so one pull request shows all its problems at once.
+      - name: Format
+        if: ${{ !cancelled() }}
+        run: dart format --output=none --set-exit-if-changed lib test example/lib example/test
+      - name: Analyze
+        if: ${{ !cancelled() }}
+        run: flutter analyze
+      - name: Tests
+        if: ${{ !cancelled() }}
+        run: flutter test
+      - name: Gallery tests
+        if: ${{ !cancelled() }}
+        run: flutter test
+        working-directory: example
+
+  oldest:
+    name: Oldest Flutter
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # The lowest version in pubspec.yaml. The gallery needs a newer one.
+      - name: Install Flutter
+        run: |
+          git clone --quiet --depth 1 --branch 3.32.0 https://github.com/flutter/flutter "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter pub get --no-example
+      - run: flutter test --no-pub
