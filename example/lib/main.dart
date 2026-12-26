@@ -26,6 +26,7 @@ class Gallery extends StatefulWidget {
 
 class _GalleryState extends State<Gallery> {
   Color _seed = squishMango;
+  Color? _secondary;
   Brightness? _brightness;
   double _depth = 5;
   double _radius = 18;
@@ -35,6 +36,7 @@ class _GalleryState extends State<Gallery> {
     final brightness = _brightness ?? MediaQuery.platformBrightnessOf(context);
     final theme = SquishThemeData.fromSeed(
       seed: _seed,
+      secondary: _secondary,
       brightness: brightness,
       depth: _depth,
       radius: _radius,
@@ -54,6 +56,8 @@ class _GalleryState extends State<Gallery> {
           brightness: brightness,
           primary: colors.primary.color,
           onPrimary: colors.primary.foreground,
+          secondary: colors.pop.color,
+          onSecondary: colors.pop.foreground,
           surface: colors.card,
           onSurface: colors.foreground,
         ),
@@ -61,9 +65,11 @@ class _GalleryState extends State<Gallery> {
       builder: (context, child) => SquishTheme(data: theme, child: child!),
       home: _Home(
         seed: _seed,
+        secondary: _secondary,
         depth: _depth,
         radius: _radius,
         onSeed: (seed) => setState(() => _seed = seed),
+        onSecondary: (color) => setState(() => _secondary = color),
         onDepth: (depth) => setState(() => _depth = depth),
         onRadius: (radius) => setState(() => _radius = radius),
         onDark: () => setState(
@@ -79,18 +85,22 @@ class _GalleryState extends State<Gallery> {
 class _Home extends StatefulWidget {
   const _Home({
     required this.seed,
+    required this.secondary,
     required this.depth,
     required this.radius,
     required this.onSeed,
+    required this.onSecondary,
     required this.onDepth,
     required this.onRadius,
     required this.onDark,
   });
 
   final Color seed;
+  final Color? secondary;
   final double depth;
   final double radius;
   final ValueChanged<Color> onSeed;
+  final ValueChanged<Color?> onSecondary;
   final ValueChanged<double> onDepth;
   final ValueChanged<double> onRadius;
   final VoidCallback onDark;
@@ -133,8 +143,9 @@ class _HomeState extends State<_Home> {
           ),
           SquishNavItem(
             value: 3,
-            label: 'Shape',
-            icon: Icon(Icons.tune_rounded),
+            label: 'Theme',
+            icon: Icon(Icons.palette_outlined),
+            chosenIcon: Icon(Icons.palette_rounded),
           ),
         ],
       ),
@@ -181,7 +192,7 @@ class _HomeState extends State<_Home> {
                   0 => _basics,
                   1 => formPage,
                   2 => popupsPage,
-                  _ => _shape,
+                  _ => _theme,
                 },
               ],
             ),
@@ -204,7 +215,28 @@ class _HomeState extends State<_Home> {
     ...displayParts,
   ];
 
-  List<Widget> get _shape => [
+  List<Widget> get _theme => [
+    const PageTitle('Secondary colour'),
+    SquishCard(
+      title: const Text('Goes with your main colour'),
+      description: Text(
+        widget.secondary == null
+            ? 'Automatic now, until you pick one'
+            : 'Picked by you',
+      ),
+      footer: SquishButton(
+        variant: SquishButtonVariant.outline,
+        onPressed: widget.secondary == null
+            ? null
+            : () => widget.onSecondary(null),
+        child: const Text('Make it automatic'),
+      ),
+      child: _Colours(
+        seed: widget.secondary,
+        onSeed: widget.onSecondary,
+        suffix: ' as secondary',
+      ),
+    ),
     const PageTitle('Shape'),
     SquishCard(
       title: const Text('Try your own'),
@@ -240,10 +272,13 @@ class _HomeState extends State<_Home> {
 
 /// The seed colours, as keycaps in their own colour.
 class _Colours extends StatelessWidget {
-  const _Colours({required this.seed, required this.onSeed});
+  const _Colours({required this.seed, required this.onSeed, this.suffix = ''});
 
-  final Color seed;
+  final Color? seed;
   final ValueChanged<Color> onSeed;
+
+  /// After the name of a colour, for screen readers.
+  final String suffix;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -263,7 +298,7 @@ class _Colours extends StatelessWidget {
                     onPressed: () => onSeed(colour),
                     color: fill.color,
                     edgeColor: fill.edge,
-                    semanticLabel: 'Use $name',
+                    semanticLabel: 'Use $name$suffix',
                     child: SizedBox(
                       height: 48,
                       child: colour == seed

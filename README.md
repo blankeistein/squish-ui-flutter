@@ -255,7 +255,8 @@ Use `SquishWords(done: 'Klaar', …)` for a language of your own.
 
 | Option | Default | |
 | --- | --- | --- |
-| `seed` | Mango, `#ffb01f` | Your colour. |
+| `seed` | Mango, `#ffb01f` | Your main colour. |
+| `secondary` | automatic | Your second colour, for `pop` and a pale `secondary`. Without it, one that contrasts with `seed`. |
 | `brightness` | light | Light or dark mode. |
 | `label` | `SquishLabel.white` | White labels on coloured buttons. `SquishLabel.auto` picks white or dark, for a contrast of at least 4.5:1. |
 | `depth` | 5 | How far a control drops. |

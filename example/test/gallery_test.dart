@@ -17,7 +17,7 @@ void main() {
       addTearDown(tester.platformDispatcher.clearAllTestValues);
 
       await tester.pumpWidget(const Gallery());
-      for (final page in ['Form', 'Pop-ups', 'Shape', 'Basics']) {
+      for (final page in ['Form', 'Pop-ups', 'Theme', 'Basics']) {
         await tester.tap(find.text(page).first);
         await tester.pump(const Duration(seconds: 1));
         for (var i = 0; i < 14; i++) {
@@ -48,6 +48,19 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Use dark mode'));
     await tester.pump(const Duration(seconds: 1));
     expect(colors().brightness, Brightness.dark);
+
+    // A second colour of your own, and automatic again.
+    final automatic = colors().pop;
+    await tester.tap(find.text('Theme').first);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.bySemanticsLabel('Use Grape as secondary'));
+    await tester.pump(const Duration(seconds: 1));
+    SquishColors now() =>
+        SquishTheme.of(tester.element(find.text('Make it automatic'))).colors;
+    expect(now().pop.color, const Color(0xff8b4dff));
+    await tester.tap(find.text('Make it automatic'));
+    await tester.pump(const Duration(seconds: 1));
+    expect(now().pop, automatic);
     handle.dispose();
   });
 }

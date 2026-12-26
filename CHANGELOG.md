@@ -9,8 +9,9 @@ names.
   rewards.
 - **Real depth.** Controls have an edge, drop the moment you touch them and spring
   back.
-- **Your colours.** One seed colour makes the whole theme, for light and dark mode.
-  They are the same colours as in Squish UI for the web.
+- **Your colours.** One seed colour makes the whole theme, for light and dark mode,
+  and you can pick a secondary colour too. They are the same colours as in Squish
+  UI for the web.
 - **Made for phones.** Lists, menus and calendars come up from the bottom on a
   phone, and open next to the control on a larger screen.
 - **Works anywhere.** No packages and no Material or Cupertino needed, on every

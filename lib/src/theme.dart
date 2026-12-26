@@ -22,9 +22,12 @@ class SquishThemeData {
   }) : assert(radius >= 0),
        assert(depth >= 0);
 
-  /// Creates a theme from one colour.
+  /// Creates a theme from one colour, or from two.
+  ///
+  /// Without a [secondary] colour it uses one that contrasts with [seed].
   factory SquishThemeData.fromSeed({
     Color seed = squishMango,
+    Color? secondary,
     Brightness brightness = Brightness.light,
     SquishLabel label = SquishLabel.white,
     double radius = 18,
@@ -33,7 +36,12 @@ class SquishThemeData {
     bool haptics = true,
     SquishWords words = const SquishWords(),
   }) => SquishThemeData(
-    colors: SquishColors.fromSeed(seed, brightness: brightness, label: label),
+    colors: SquishColors.fromSeed(
+      seed,
+      secondary: secondary,
+      brightness: brightness,
+      label: label,
+    ),
     radius: radius,
     depth: depth,
     fontFamily: fontFamily,

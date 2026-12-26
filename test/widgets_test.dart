@@ -246,6 +246,13 @@ void main() {
       expect(colors.primary.edge, const Color(0xffc88703));
       expect(colors.background, const Color(0xffebf5fe));
       expect(SquishColors.fromSeed(squishMango), same(colors));
+
+      const grape = Color(0xff8b4dff);
+      final two = SquishColors.fromSeed(squishMango, secondary: grape);
+      expect(two.pop.color, grape);
+      expect(two.primary, colors.primary);
+      expect(two.secondary, isNot(colors.secondary));
+      expect(two, isNot(colors));
     });
   });
 }

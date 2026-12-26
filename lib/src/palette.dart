@@ -1,5 +1,5 @@
-/// The palette engine of Squish UI: one seed colour in, a full light and dark
-/// token set out.
+/// The palette engine of Squish UI: one seed colour in, and a second one if you
+/// like, a full light and dark token set out.
 ///
 /// A port of `lib/palette.ts` in blankeistein/squish-ui. Both must give the same
 /// colours for the same seed, which `test/palette_test.dart` checks. Change them
@@ -256,21 +256,45 @@ Tokens _series(int first, double popHue, List<_Candidate> options) {
   return {for (var i = 0; i < 5; i++) 'chart-${i + 1}': picked[i]};
 }
 
+bool _isGrey(_Oklch color) => color.c < 0.03;
+
+_Oklch _readSeed(int hex) {
+  final raw = _toOklch(hex);
+  // Very dark seeds are lightened, or there is no room for a darker edge.
+  return raw.withL(math.max(raw.l, 0.45));
+}
+
 /// Every token for [seed], which is 0xRRGGBB.
+///
+/// Without [secondary] the second colour contrasts with the seed. With one it is
+/// used for `pop`, and tints `secondary`.
 Tokens generateTokens(
   int seed, {
+  int? secondary,
   required bool dark,
   SquishLabel label = SquishLabel.white,
 }) {
-  final raw = _toOklch(seed);
-  // Very dark seeds are lightened, or there is no room for a darker edge.
-  final color = raw.withL(math.max(raw.l, 0.45));
-  final grey = raw.c < 0.03;
-  final popHue = (color.h + 170) % 360;
+  final color = _readSeed(seed);
+  final second = secondary == null ? null : _readSeed(secondary);
+  final grey = _isGrey(color);
+  final popHue = second != null && !_isGrey(second)
+      ? second.h
+      : (color.h + 170) % 360;
   // Neutrals take the cooler of the two hues: warm ones turn muddy when dark.
   double toCool(double h) => ((h - 255 + 540) % 360 - 180).abs();
   final neutralHue = toCool(color.h) < toCool(popHue) ? color.h : popHue;
   _Oklch tint(double l, double c) => _Oklch(l, grey ? 0 : c, neutralHue);
+  // Dark yellow is brown, so those keep the tint of the page in dark mode.
+  final muddy =
+      dark &&
+      second != null &&
+      !_isGrey(second) &&
+      second.h >= 48 &&
+      second.h <= 135;
+  _Oklch paleSecond(double l, double c, _Oklch automatic) =>
+      second == null || muddy
+      ? automatic
+      : _Oklch(l, _isGrey(second) ? 0 : c, second.h);
   T pick<T>(T light, T darkValue) => dark ? darkValue : light;
 
   const danger = _Oklch(0.57, 0.21, 25);
@@ -280,11 +304,18 @@ Tokens generateTokens(
   final card = _toHex(pick(tint(0.995, 0.004), tint(0.27, 0.042)));
   final foreground = _toHex(pick(tint(0.27, 0.055), tint(0.96, 0.014)));
   final muted = _toHex(pick(tint(0.93, 0.03), tint(0.31, 0.045)));
-  final secondary = _toHex(pick(tint(0.9, 0.045), tint(0.4, 0.06)));
+  final pale = _toHex(
+    pick(
+      paleSecond(0.91, 0.07, tint(0.9, 0.045)),
+      paleSecond(0.4, 0.07, tint(0.4, 0.06)),
+    ),
+  );
   final border = _toHex(pick(tint(0.85, 0.045), tint(0.38, 0.055)));
-  final primary = dark
-      ? _toOklch(_ensure(color, [background, card], 3, away))
-      : color;
+  // A chosen colour stays as it is, unless it would vanish against a dark page.
+  _Oklch visible(_Oklch color) =>
+      dark ? _toOklch(_ensure(color, [background, card], 3, away)) : color;
+  final primary = visible(color);
+  final pop = second == null ? _Oklch(0.68, 0.16, popHue) : visible(second);
 
   return {
     'background': background,
@@ -296,14 +327,19 @@ Tokens generateTokens(
     'popover-foreground': foreground,
     ..._fill('primary', primary, label),
     'primary-text': _ensure(color, [background, card, muted], 4.5, away),
-    ..._fill('pop', _Oklch(0.68, 0.16, popHue), label),
-    'secondary': secondary,
+    ..._fill('pop', pop, label),
+    'secondary': pale,
     'secondary-foreground': foreground,
-    'secondary-edge': _toHex(pick(tint(0.77, 0.07), tint(0.3, 0.055))),
+    'secondary-edge': _toHex(
+      pick(
+        paleSecond(0.78, 0.11, tint(0.77, 0.07)),
+        paleSecond(0.3, 0.06, tint(0.3, 0.055)),
+      ),
+    ),
     'muted': muted,
     'muted-foreground': _ensure(
       pick(tint(0.5, 0.05), tint(0.75, 0.04)),
-      [background, card, muted, secondary],
+      [background, card, muted, pale],
       4.5,
       away,
     ),

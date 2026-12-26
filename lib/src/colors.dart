@@ -38,19 +38,25 @@ class SquishFill {
   int get hashCode => Object.hash(color, foreground, edge);
 }
 
-/// Every colour of a theme, made from one seed colour.
+/// Every colour of a theme, made from one seed colour, or from two.
 @immutable
 class SquishColors {
   /// Makes all colours from [seed].
+  ///
+  /// The second colour, [pop], contrasts with it. Give [secondary] to choose that
+  /// one too. It then also tints the pale [SquishColors.secondary].
   ///
   /// Text always has a contrast of at least 4.5:1 with what is behind it. With
   /// [SquishLabel.auto] that is also true for the labels on coloured fills.
   factory SquishColors.fromSeed(
     Color seed, {
+    Color? secondary,
     Brightness brightness = Brightness.light,
     SquishLabel label = SquishLabel.white,
   }) {
-    final key = (seed.toARGB32() & 0xffffff, brightness, label);
+    int hex(Color color) => color.toARGB32() & 0xffffff;
+    final second = secondary == null ? null : hex(secondary);
+    final key = (hex(seed), second, brightness, label);
     // Making a palette takes a few milliseconds, so keep the latest ones.
     final known = _cache.remove(key);
     if (known == null && _cache.length >= 16) _cache.remove(_cache.keys.first);
@@ -59,6 +65,7 @@ class SquishColors {
         SquishColors._(
           generateTokens(
             key.$1,
+            secondary: second,
             dark: brightness == Brightness.dark,
             label: label,
           ),
@@ -88,7 +95,7 @@ class SquishColors {
         for (var i = 1; i <= 5; i++) _color(tokens, 'chart-$i'),
       ]);
 
-  static final _cache = <(int, Brightness, SquishLabel), SquishColors>{};
+  static final _cache = <(int, int?, Brightness, SquishLabel), SquishColors>{};
 
   static Color _color(Tokens tokens, String name) =>
       Color(0xff000000 | tokens[name]!);
@@ -117,10 +124,10 @@ class SquishColors {
   /// Your colour, made readable as text on the page.
   final Color primaryText;
 
-  /// A second colour that contrasts with yours.
+  /// Your second colour, or one that contrasts with yours.
   final SquishFill pop;
 
-  /// Quiet controls.
+  /// Quiet controls, in a pale version of [pop].
   final SquishFill secondary;
 
   /// A soft background, for example while hovering.
