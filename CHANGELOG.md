@@ -1,48 +1,20 @@
 # Changelog
 
-## 0.1.0-dev.5
+## 0.1.0
 
-The rest of what most apps need.
+The first release. Until 1.0.0 a new minor version, such as 0.2.0, can change
+names.
 
-- New: `SquishBadge`, `SquishAvatar`, `SquishAvatarGroup`, `SquishAccordion`,
-  `SquishMenu` and `SquishNavBar`.
-- `SquishButton` has `latched`, to stay halfway down while something is open.
-- Toasts go above a `SquishNavBar` at the bottom of the screen.
-- What opens next to a control lines up with its end when there is no room at its
-  start.
-
-## 0.1.0-dev.4
-
-- Brighter outlines for fields, checkboxes, radio cards and the slider.
-  `SquishColors.input` is now the bright one. `SquishColors.off` is the colour of
-  a switch that is off.
-- Icons in radio cards have the main colour.
-
-## 0.1.0-dev.3
-
-Everything that opens above the page.
-
-- New: `showSquishDialog`, `showSquishConfirm`, `showSquishSheet`,
-  `showSquishToast`, `SquishCalendar` and `SquishDatePicker`.
-- New: `SquishWords` in the theme, for the few words that widgets say by
-  themselves. English and Indonesian are included.
-- A list or calendar closes the keyboard of a text field before it opens.
-
-## 0.1.0-dev.2
-
-Everything for a form.
-
-- New: `SquishInput`, `SquishCheckbox`, `SquishSwitch`, `SquishRadioCards`,
-  `SquishSlider`, `SquishTabs` and `SquishSelect`.
-- `SquishPressable` has `latched`, to stay halfway down.
-- **Changed:** the `label` of `SquishProgress` is now a `String` instead of a
-  widget, like in all other controls.
-
-## 0.1.0-dev.1
-
-The first widgets, to try out. Names may still change.
-
-- `SquishTheme`: one seed colour makes every colour, for light and dark mode.
-  The colours are the same as in the web version.
-- `SquishPressable`: a surface that drops at once when touched, and springs back.
-- `SquishButton`, `SquishCard` and `SquishProgress`.
+- **23 widgets** and pop-ups for actions, forms, display, navigation and feedback.
+- **Real depth.** Controls have an edge, drop the moment you touch them and spring
+  back.
+- **Your colours.** One seed colour makes the whole theme, for light and dark mode.
+  They are the same colours as in Squish UI for the web.
+- **Made for phones.** Lists, menus and calendars come up from the bottom on a
+  phone, and open next to the control on a larger screen.
+- **Works anywhere.** No packages and no Material or Cupertino needed, on every
+  platform of Flutter.
+- Support for screen readers, keyboards, large text, right to left and reduced
+  motion.
+- The few words that widgets say by themselves are in English or Indonesian, or in
+  words of your own.

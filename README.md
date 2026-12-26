@@ -6,16 +6,12 @@ it and springs back when you let go. One seed colour makes the whole theme.
 <img src="https://raw.githubusercontent.com/blankeistein/squish-ui-flutter/main/doc/gallery.png" alt="The gallery app in four colours: buttons, a form, a menu that came up from the bottom, and avatars with an accordion above the navigation bar" width="830">
 
 This is the Flutter version of [Squish UI](https://github.com/blankeistein/squish-ui)
-for the web. It is new, and names may still change.
+for the web. See what is new in the [changelog](CHANGELOG.md).
 
 ## Install
 
-It is not on pub.dev yet. Add it to your `pubspec.yaml` from GitHub:
-
-```yaml
-dependencies:
-  squish_ui:
-    git: https://github.com/blankeistein/squish-ui-flutter.git
+```sh
+flutter pub add squish_ui
 ```
 
 You need Flutter 3.32 or newer.
@@ -227,6 +223,12 @@ cd example && flutter run          # the gallery
 
 The colours come from the same formula as on the web. `test/palette_test.dart`
 checks that both agree, so change them together.
+
+### Release
+
+1. Set the version in `pubspec.yaml` and write about it in `CHANGELOG.md`.
+2. Push that, and wait for the checks.
+3. Push a tag with the same version, such as `v0.2.0`. GitHub Actions publishes it.
 
 ## Licence
 

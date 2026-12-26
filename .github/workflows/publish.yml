@@ -1,0 +1,56 @@
+name: Publish to pub.dev
+
+# Push a tag such as v0.2.0 to publish that version. This has to be turned on once,
+# after the first version: pub.dev, squish_ui, Admin, Automated publishing, with
+# the tag pattern v{{version}}.
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+*']
+
+permissions:
+  contents: read
+
+jobs:
+  look:
+    name: Look at the version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      new: ${{ steps.version.outputs.new }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - id: version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(sed -n 's/^version: *//p' pubspec.yaml)
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::The tag is $TAG, but pubspec.yaml says $version."
+            exit 1
+          fi
+          if ! grep -qx "## $version" CHANGELOG.md; then
+            echo "::error::CHANGELOG.md has nothing about $version."
+            exit 1
+          fi
+          # The first version is published by hand, before its tag.
+          status=$(curl -s -o /dev/null -w '%{http_code}' "https://pub.dev/api/packages/squish_ui/versions/$version")
+          case "$status" in
+            200)
+              echo "::notice::$version is on pub.dev already."
+              echo "new=false" >> "$GITHUB_OUTPUT" ;;
+            404) echo "new=true" >> "$GITHUB_OUTPUT" ;;
+            *)
+              echo "::error::pub.dev answered $status."
+              exit 1 ;;
+          esac
+
+  publish:
+    name: Publish
+    needs: look
+    if: needs.look.outputs.new == 'true'
+    permissions:
+      contents: read
+      id-token: write # Shows pub.dev that it is this repository.
+    uses: dart-lang/setup-dart/.github/workflows/publish.yml@v1
