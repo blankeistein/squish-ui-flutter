@@ -14,6 +14,13 @@ for the web. See what is new in the [changelog](CHANGELOG.md).
 flutter pub add squish_ui
 ```
 
+Or take the latest code from GitHub, which also works while a version is not on
+pub.dev yet:
+
+```sh
+flutter pub add squish_ui --git-url https://github.com/blankeistein/squish-ui-flutter.git
+```
+
 You need Flutter 3.32 or newer.
 
 ## Use
