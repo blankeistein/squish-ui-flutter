@@ -1,11 +1,11 @@
 name: squish_ui
 description: Playful Flutter widgets with real depth. Every control drops when pressed and springs back, and one seed colour makes the whole theme.
-version: 0.2.0
+version: 0.3.0
 repository: https://github.com/blankeistein/squish-ui-flutter
 issue_tracker: https://github.com/blankeistein/squish-ui-flutter/issues
 topics: [ui, widget, theme, design-system]
 screenshots:
-  - description: Buttons, a lesson path, a time picker and a leaderboard, each in another colour.
+  - description: Buttons, a lesson path, charts and a questionnaire, each in another colour.
     path: doc/gallery.png
 
 environment:

@@ -3,7 +3,7 @@
 Playful Flutter widgets with real depth. Every control drops the moment you touch
 it and springs back when you let go. One seed colour makes the whole theme.
 
-<img src="https://raw.githubusercontent.com/blankeistein/squish-ui-flutter/main/doc/gallery.png" alt="The gallery app in four colours: buttons, a winding path of levels, a time picker that came up from the bottom, and a leaderboard" width="830">
+<img src="https://raw.githubusercontent.com/blankeistein/squish-ui-flutter/main/doc/gallery.png" alt="The gallery app in four colours: buttons, a winding path of levels, charts, and a questionnaire with answers to choose from" width="830">
 
 This is the Flutter version of [Squish UI](https://github.com/blankeistein/squish-ui)
 for the web. See what is new in the [changelog](CHANGELOG.md).

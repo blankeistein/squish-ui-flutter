@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
 
 32 new widgets, which makes 77. Code for 0.2.0 works without changes.
 
@@ -19,6 +19,8 @@
 - **Getting around.** `SquishSidebar`, `SquishPagination`, `SquishBreadcrumb` and
   `SquishButtonGroup`.
 - `SquishRadioCards` with an `error` are red.
+- `SquishThemeData.words` has a few more words, in English and Indonesian.
+- Fixed: a number on `SquishNavBar` is round, and no longer a bit narrow.
 
 ## 0.2.0
 
