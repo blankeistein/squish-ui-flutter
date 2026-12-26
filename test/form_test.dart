@@ -421,6 +421,41 @@ void main() {
   });
 
   group('tabs', () {
+    testWidgets(
+      'start at the chosen one, also in a list that keeps its place',
+      (tester) async {
+        Widget page(int chosen) => App(
+          child: SizedBox(
+            width: 300,
+            height: 400,
+            child: ListView(
+              key: PageStorageKey(chosen),
+              children: [
+                const SizedBox(height: 900),
+                SquishTabs(
+                  value: chosen,
+                  onChanged: (_) {},
+                  options: [
+                    for (var i = 0; i < 9; i++)
+                      SquishOption(value: i, label: 'Tab number $i'),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+        for (final chosen in [0, 6]) {
+          await tester.pumpWidget(page(chosen));
+          await tester.drag(find.byType(ListView), const Offset(0, -900));
+          await tester.pumpAndSettle();
+          final tabs = tester.getRect(find.byType(SquishTabs<int>));
+          final tab = tester.getRect(find.text('Tab number $chosen'));
+          expect(tab.left, greaterThan(tabs.left));
+          expect(tab.right, lessThan(tabs.right));
+        }
+      },
+    );
+
     for (final variant in SquishTabsVariant.values) {
       testWidgets('switch by tap and with the arrow keys, $variant', (
         tester,

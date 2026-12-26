@@ -69,8 +69,18 @@ class _SquishTabsState<T> extends State<SquishTabs<T>> {
   final _focus = OptionFocus();
   final _tabs = <GlobalKey>[];
 
+  /// Does not remember its place. Inside a list that does, it would start at the
+  /// place of that list.
+  final _scroll = ScrollController(keepScrollOffset: false);
+
   int get _chosen =>
       widget.options.indexWhere((option) => option.value == widget.value);
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _reveal(jump: true));
+  }
 
   @override
   void didUpdateWidget(SquishTabs<T> oldWidget) {
@@ -82,15 +92,17 @@ class _SquishTabsState<T> extends State<SquishTabs<T>> {
   @override
   void dispose() {
     _focus.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
   /// Scrolls the chosen tab into view, without scrolling the page.
-  void _reveal() {
+  void _reveal({bool jump = false}) {
     if (!mounted || widget.expand || _chosen < 0) return;
     final tab = _tabs[_chosen].currentContext;
     if (tab == null) return;
-    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final still =
+        jump || (MediaQuery.maybeDisableAnimationsOf(context) ?? false);
     unawaited(
       Scrollable.of(tab).position.ensureVisible(
         tab.findRenderObject()!,
@@ -149,6 +161,7 @@ class _SquishTabsState<T> extends State<SquishTabs<T>> {
       row = Padding(padding: padding, child: row);
     } else {
       row = SingleChildScrollView(
+        controller: _scroll,
         scrollDirection: Axis.horizontal,
         padding: padding,
         child: row,
