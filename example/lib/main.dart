@@ -3,8 +3,9 @@ import 'package:squish_ui/squish_ui.dart';
 
 import 'display.dart';
 import 'form.dart';
+import 'play.dart';
 import 'popups.dart';
-import 'rewards.dart';
+import 'steps.dart';
 
 void main() => runApp(const Gallery());
 
@@ -148,6 +149,12 @@ class _HomeState extends State<_Home> {
           ),
           SquishNavItem(
             value: 3,
+            label: 'Play',
+            icon: Icon(Icons.emoji_events_outlined),
+            chosenIcon: Icon(Icons.emoji_events_rounded),
+          ),
+          SquishNavItem(
+            value: 4,
             label: 'Theme',
             icon: Icon(Icons.palette_outlined),
             chosenIcon: Icon(Icons.palette_rounded),
@@ -197,6 +204,7 @@ class _HomeState extends State<_Home> {
                   0 => _basics,
                   1 => formPage,
                   2 => popupsPage,
+                  3 => playPage,
                   _ => _theme,
                 },
               ],
@@ -216,7 +224,7 @@ class _HomeState extends State<_Home> {
     _Trip(),
     PageTitle('Progress'),
     _Goals(),
-    ...rewardParts,
+    ...stepParts,
     ...displayParts,
   ];
 
@@ -463,7 +471,7 @@ class _TripState extends State<_Trip> {
     description: Text(_open ? 'And once more' : 'Go on, try it'),
     action: Icon(
       _open ? Icons.sentiment_very_satisfied_rounded : Icons.touch_app_rounded,
-      color: SquishTheme.of(context).colors.primaryText,
+      color: SquishTheme.of(context).colors.primary.color,
       size: 32,
     ),
     onPressed: () => setState(() => _open = !_open),

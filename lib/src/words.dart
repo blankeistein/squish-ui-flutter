@@ -27,6 +27,30 @@ class SquishWords {
     this.brightness = 'Brightness',
     this.hue = 'Hue',
     this.hexCode = 'Hex code',
+    this.locked = 'Locked',
+    this.upNext = 'Up next',
+    this.pickTime = 'Pick a time',
+    this.hour = 'Hour',
+    this.minute = 'Minute',
+    this.am = 'AM',
+    this.pm = 'PM',
+    this.next = 'Next',
+    this.previous = 'Back',
+    this.gotIt = 'Got it',
+    this.skipTour = 'Skip the tour',
+    this.play = 'Play',
+    this.pause = 'Pause',
+    this.rewind = 'Back',
+    this.forward = 'Forward',
+    this.seconds = 'seconds',
+    this.position = 'Position',
+    this.speed = 'Speed',
+    this.repeat = 'Repeat',
+    this.move = 'Move',
+    this.moveUp = 'Move up',
+    this.moveDown = 'Move down',
+    this.up = 'up',
+    this.down = 'down',
     this.months = const [
       'January',
       'February',
@@ -58,6 +82,8 @@ class SquishWords {
     this.weekdays = const ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'],
     this.firstWeekday = DateTime.sunday,
     this.dayFirst = false,
+    this.hour24 = false,
+    this.timeSeparator = ':',
   }) : assert(firstWeekday >= 1 && firstWeekday <= 7);
 
   /// Bahasa Indonesia.
@@ -78,6 +104,30 @@ class SquishWords {
     brightness: 'Kecerahan',
     hue: 'Rona',
     hexCode: 'Kode hex',
+    locked: 'Terkunci',
+    upNext: 'Berikutnya',
+    pickTime: 'Pilih jam',
+    hour: 'Jam',
+    minute: 'Menit',
+    am: 'AM',
+    pm: 'PM',
+    next: 'Lanjut',
+    previous: 'Kembali',
+    gotIt: 'Mengerti',
+    skipTour: 'Lewati tur',
+    play: 'Putar',
+    pause: 'Jeda',
+    rewind: 'Mundur',
+    forward: 'Maju',
+    seconds: 'detik',
+    position: 'Posisi',
+    speed: 'Kecepatan',
+    repeat: 'Ulangi',
+    move: 'Pindahkan',
+    moveUp: 'Pindahkan ke atas',
+    moveDown: 'Pindahkan ke bawah',
+    up: 'naik',
+    down: 'turun',
     months: [
       'Januari',
       'Februari',
@@ -108,6 +158,8 @@ class SquishWords {
     ],
     weekdays: ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'],
     dayFirst: true,
+    hour24: true,
+    timeSeparator: '.',
   );
 
   /// Closes a dialog or a toast.
@@ -158,6 +210,78 @@ class SquishWords {
   /// A colour written like #FFB01F.
   final String hexCode;
 
+  /// Says that a level is not open yet.
+  final String locked;
+
+  /// Says that this is the level to do now.
+  final String upNext;
+
+  /// Asks for a time.
+  final String pickTime;
+
+  /// The first wheel of a time.
+  final String hour;
+
+  /// The second wheel of a time.
+  final String minute;
+
+  /// Before noon.
+  final String am;
+
+  /// From noon on.
+  final String pm;
+
+  /// Goes to the next step of a tour.
+  final String next;
+
+  /// Goes back one step of a tour.
+  final String previous;
+
+  /// Ends a tour, on its last step.
+  final String gotIt;
+
+  /// Ends a tour before its last step.
+  final String skipTour;
+
+  /// Starts a sound.
+  final String play;
+
+  /// Stops a sound for a moment.
+  final String pause;
+
+  /// Jumps back in a sound. A number of [seconds] comes after it.
+  final String rewind;
+
+  /// Jumps ahead in a sound. A number of [seconds] comes after it.
+  final String forward;
+
+  /// After how far a sound jumps.
+  final String seconds;
+
+  /// How far a sound is.
+  final String position;
+
+  /// How fast a sound plays.
+  final String speed;
+
+  /// Starts a sound again at its end.
+  final String repeat;
+
+  /// Moves a row of a list. The name of the row comes after it.
+  final String move;
+
+  /// Moves a row one place up.
+  final String moveUp;
+
+  /// Moves a row one place down.
+  final String moveDown;
+
+  /// Before how many places someone climbed.
+  final String up;
+
+  /// Before how many places someone fell.
+  final String down;
+
   /// Twelve, from January to December.
   final List<String> months;
 
@@ -172,6 +296,12 @@ class SquishWords {
 
   /// Whether to write "25 December 2026" instead of "December 25, 2026".
   final bool dayFirst;
+
+  /// Whether to write "19:30" instead of "7:30 PM".
+  final bool hour24;
+
+  /// Between the hour and the minute.
+  final String timeSeparator;
 
   /// Writes a date in full.
   String date(DateTime day) {
@@ -199,6 +329,13 @@ class SquishWords {
         : '$from – ${_short(end)}';
   }
 
+  /// Writes a time, with AM or PM unless [hour24] is true.
+  String time(int hour, int minute, {bool? hour24}) {
+    final minutes = '$timeSeparator${'$minute'.padLeft(2, '0')}';
+    if (hour24 ?? this.hour24) return '${'$hour'.padLeft(2, '0')}$minutes';
+    return '${(hour + 11) % 12 + 1}$minutes ${hour < 12 ? am : pm}';
+  }
+
   String _short(DateTime day, {bool year = true}) {
     final month = shortMonths[day.month - 1];
     if (dayFirst) return '${day.day} $month${year ? ' ${day.year}' : ''}';
@@ -224,11 +361,37 @@ class SquishWords {
       other.brightness == brightness &&
       other.hue == hue &&
       other.hexCode == hexCode &&
+      other.locked == locked &&
+      other.upNext == upNext &&
+      other.pickTime == pickTime &&
+      other.hour == hour &&
+      other.minute == minute &&
+      other.am == am &&
+      other.pm == pm &&
+      other.next == next &&
+      other.previous == previous &&
+      other.gotIt == gotIt &&
+      other.skipTour == skipTour &&
+      other.play == play &&
+      other.pause == pause &&
+      other.rewind == rewind &&
+      other.forward == forward &&
+      other.seconds == seconds &&
+      other.position == position &&
+      other.speed == speed &&
+      other.repeat == repeat &&
+      other.move == move &&
+      other.moveUp == moveUp &&
+      other.moveDown == moveDown &&
+      other.up == up &&
+      other.down == down &&
       listEquals(other.months, months) &&
       listEquals(other.shortMonths, shortMonths) &&
       listEquals(other.weekdays, weekdays) &&
       other.firstWeekday == firstWeekday &&
-      other.dayFirst == dayFirst;
+      other.dayFirst == dayFirst &&
+      other.hour24 == hour24 &&
+      other.timeSeparator == timeSeparator;
 
   @override
   int get hashCode => Object.hashAll([
@@ -248,10 +411,36 @@ class SquishWords {
     brightness,
     hue,
     hexCode,
+    locked,
+    upNext,
+    pickTime,
+    hour,
+    minute,
+    am,
+    pm,
+    next,
+    previous,
+    gotIt,
+    skipTour,
+    play,
+    pause,
+    rewind,
+    forward,
+    seconds,
+    position,
+    speed,
+    repeat,
+    move,
+    moveUp,
+    moveDown,
+    up,
+    down,
     Object.hashAll(months),
     Object.hashAll(shortMonths),
     Object.hashAll(weekdays),
     firstWeekday,
     dayFirst,
+    hour24,
+    timeSeparator,
   ]);
 }

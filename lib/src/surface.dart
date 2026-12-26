@@ -31,7 +31,7 @@ class SquishSurface extends SingleChildRenderObjectWidget {
   /// An outline on the face, 2 pixels wide.
   final Color? borderColor;
 
-  /// The roundness of the corners.
+  /// The roundness of the corners. [double.infinity] makes it an oval.
   final double radius;
 
   /// The height of the edge.
@@ -172,10 +172,7 @@ class _RenderSurface extends RenderShiftedBox {
   void paint(PaintingContext context, Offset offset) {
     if (_config.focusColor case final color?) {
       context.canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          (offset & size).inflate(3.5),
-          Radius.circular(_config.radius + 3.5),
-        ),
+        _round((offset & size).inflate(3.5), _config.radius + 3.5),
         Paint()
           ..color = color
           ..style = PaintingStyle.stroke
@@ -196,10 +193,14 @@ class _RenderSurface extends RenderShiftedBox {
     }
   }
 
+  static RRect _round(Rect rect, double radius) => radius.isInfinite
+      ? RRect.fromRectXY(rect, rect.width / 2, rect.height / 2)
+      : RRect.fromRectAndRadius(rect, Radius.circular(radius));
+
   void _paintFace(PaintingContext context, Offset offset) {
-    final face = RRect.fromRectAndRadius(
+    final face = _round(
       offset & Size(size.width, math.max(0, size.height - _depth)),
-      Radius.circular(_config.radius),
+      _config.radius,
     );
     final canvas = context.canvas;
     final edge = _depth * (1 - _config.press.value);

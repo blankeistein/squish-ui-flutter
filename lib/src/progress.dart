@@ -3,8 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import 'colors.dart';
-import 'curves.dart';
 import 'field.dart';
+import 'progress_motion.dart';
 import 'theme.dart';
 
 /// A round bar in a groove that shows how far something is.
@@ -43,63 +43,9 @@ class SquishProgress extends StatefulWidget {
 }
 
 class _SquishProgressState extends State<SquishProgress>
-    with TickerProviderStateMixin {
-  late final _grow = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 700),
-    value: 1,
-  );
-  late final _slide = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1400),
-  );
-  late double _from = widget.value ?? 0;
-  bool _still = false;
-
-  double get _shown {
-    final to = widget.value ?? 0;
-    return (_from + (to - _from) * SquishCurves.squish.transform(_grow.value))
-        .clamp(0.0, 1.0);
-  }
-
+    with TickerProviderStateMixin, ProgressMotion {
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _sync();
-  }
-
-  @override
-  void didUpdateWidget(SquishProgress oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    _still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    if (widget.value != oldWidget.value) {
-      final old = oldWidget.value ?? 0;
-      // Start from where the bar is now, also halfway through a move.
-      _from =
-          (_from + (old - _from) * SquishCurves.squish.transform(_grow.value))
-              .clamp(0.0, 1.0);
-      if (_still) {
-        _grow.value = 1;
-      } else {
-        _grow.forward(from: 0);
-      }
-    }
-    _sync();
-  }
-
-  void _sync() {
-    _still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    final slides = widget.value == null && !_still;
-    if (slides && !_slide.isAnimating) _slide.repeat();
-    if (!slides && _slide.isAnimating) _slide.stop();
-  }
-
-  @override
-  void dispose() {
-    _grow.dispose();
-    _slide.dispose();
-    super.dispose();
-  }
+  double? get progress => widget.value;
 
   @override
   Widget build(BuildContext context) {
@@ -111,9 +57,9 @@ class _SquishProgressState extends State<SquishProgress>
     final bar = CustomPaint(
       size: const Size(double.infinity, 20),
       painter: _ProgressPainter(
-        repaint: Listenable.merge([_grow, _slide]),
-        shown: () => value == null ? null : _shown,
-        slide: () => _still ? 0.5 : _slide.value,
+        repaint: motion,
+        shown: () => value == null ? null : shownProgress,
+        slide: () => isStill ? 0.5 : slide.value,
         groove: colors.secondary,
         fill: widget.fill ?? colors.primary,
         direction: Directionality.of(context),

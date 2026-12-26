@@ -13,8 +13,12 @@ const popupsPage = [
   _Sheets(),
   PageTitle('Toast'),
   _Toasts(),
+  PageTitle('Tour'),
+  _Around(),
   PageTitle('Date picker'),
   _Dates(),
+  PageTitle('Time picker'),
+  _Times(),
   PageTitle('Calendar'),
   _Month(),
 ];
@@ -407,6 +411,141 @@ class _MonthState extends State<_Month> {
         value: _day,
         onChanged: (day) => setState(() => _day = day),
       ),
+    ),
+  );
+}
+
+class _Times extends StatefulWidget {
+  const _Times();
+
+  @override
+  State<_Times> createState() => _TimesState();
+}
+
+class _TimesState extends State<_Times> {
+  SquishTime? _alarm = const SquishTime(7, 30);
+  SquishTime? _train;
+
+  @override
+  Widget build(BuildContext context) => SquishCard(
+    child: Column(
+      spacing: 20,
+      children: [
+        SquishTimePicker(
+          label: 'Wake me at',
+          value: _alarm,
+          onChanged: (time) => setState(() => _alarm = time),
+        ),
+        SquishTimePicker(
+          label: 'Train',
+          helper: 'With every minute, and 24 hours.',
+          value: _train,
+          minuteStep: 1,
+          hour24: true,
+          startAt: const SquishTime(18),
+          onChanged: (time) => setState(() => _train = time),
+        ),
+      ],
+    ),
+  );
+}
+
+class _Around extends StatefulWidget {
+  const _Around();
+
+  @override
+  State<_Around> createState() => _AroundState();
+}
+
+class _AroundState extends State<_Around> {
+  final _streak = GlobalKey();
+  final _friends = GlobalKey();
+  final _lesson = GlobalKey();
+
+  Future<void> _start() async {
+    final radius = SquishTheme.of(context).radius;
+    final finished = await showSquishTour(
+      context,
+      steps: [
+        const SquishTourStep(
+          title: 'Welcome!',
+          description: 'Three things to know before you start.',
+        ),
+        SquishTourStep(
+          target: _streak,
+          title: 'Your streak',
+          description: 'Come back every day to keep the flame lit.',
+          radius: radius * 0.6,
+        ),
+        SquishTourStep(
+          target: _friends,
+          title: 'Your friends',
+          description: 'See what they learn, and cheer them on.',
+          radius: 24,
+        ),
+        SquishTourStep(
+          target: _lesson,
+          title: 'Your next lesson',
+          description: 'It takes about five minutes.',
+          side: SquishTourSide.above,
+        ),
+      ],
+    );
+    if (finished && mounted) showSquishConfetti(context);
+  }
+
+  @override
+  Widget build(BuildContext context) => SquishCard(
+    footer: SquishButton(
+      variant: SquishButtonVariant.outline,
+      onPressed: _start,
+      child: const Text('Show me around'),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 20,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              key: _streak,
+              mainAxisSize: MainAxisSize.min,
+              spacing: 6,
+              children: [
+                const SquishFlame(size: 32),
+                Text(
+                  '12',
+                  style: SquishTheme.of(context)
+                      .text(size: 20, lineHeight: 28, weight: FontWeight.w900),
+                ),
+              ],
+            ),
+            SquishAvatarGroup(
+              key: _friends,
+              semanticLabel: 'Friends',
+              avatars: const [
+                SquishAvatar(name: 'Cleo', image: AssetImage('assets/cat.png')),
+                SquishAvatar(
+                  name: 'Finn',
+                  image: AssetImage('assets/frog.png'),
+                ),
+                SquishAvatar(
+                  name: 'Bruno',
+                  image: AssetImage('assets/bear.png'),
+                ),
+              ],
+            ),
+          ],
+        ),
+        SquishButton(
+          key: _lesson,
+          size: SquishButtonSize.large,
+          onPressed: () {},
+          leading: const Icon(Icons.play_arrow_rounded),
+          child: const Text('Go on learning'),
+        ),
+      ],
     ),
   );
 }

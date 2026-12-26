@@ -138,10 +138,14 @@ class PopupPanelRoute<T> extends PopupRoute<T> {
 }
 
 /// The surface below everything that pops up.
-class _Panel extends StatelessWidget {
-  const _Panel({required this.radius, required this.child});
+class PopupPanel extends StatelessWidget {
+  /// Creates it.
+  const PopupPanel({super.key, required this.radius, required this.child});
 
+  /// The roundness of the corners.
   final double radius;
+
+  /// What is on it.
   final Widget child;
 
   @override
@@ -167,15 +171,22 @@ class _Panel extends StatelessWidget {
 }
 
 /// Springs open, but does not bounce on its way out.
-class _Spring extends StatelessWidget {
-  const _Spring({
+class PopupSpring extends StatelessWidget {
+  /// Creates it.
+  const PopupSpring({
+    super.key,
     required this.animation,
     this.alignment = Alignment.center,
     required this.child,
   });
 
+  /// That of the route.
   final Animation<double> animation;
+
+  /// The point that stays in place.
   final Alignment alignment;
+
+  /// What springs.
   final Widget child;
 
   @override
@@ -212,11 +223,11 @@ class _Center extends StatelessWidget {
           screen.viewInsets +
           const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       child: Center(
-        child: _Spring(
+        child: PopupSpring(
           animation: animation,
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 448),
-            child: _Panel(
+            child: PopupPanel(
               radius: SquishTheme.of(context).radius * 1.5,
               child: child,
             ),
@@ -299,7 +310,7 @@ class _BottomState extends State<_Bottom> with SingleTickerProviderStateMixin {
     final bottom =
         math.max(12.0, screen.padding.bottom) + screen.viewInsets.bottom;
 
-    final panel = _Panel(
+    final panel = PopupPanel(
       radius: theme.radius * 1.5,
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -414,7 +425,7 @@ class _Anchored extends StatelessWidget {
         down: down,
         ltr: Directionality.of(context) == TextDirection.ltr,
       ),
-      child: _Spring(
+      child: PopupSpring(
         animation: animation,
         alignment: down ? Alignment.topCenter : Alignment.bottomCenter,
         child: ConstrainedBox(
@@ -422,7 +433,7 @@ class _Anchored extends StatelessWidget {
             minWidth: fill ? math.min(anchor.width, safe.width) : 0,
           ),
           child: IntrinsicWidth(
-            child: _Panel(
+            child: PopupPanel(
               radius: SquishTheme.of(context).radius * 0.8 + 6,
               child: child,
             ),

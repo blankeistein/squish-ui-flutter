@@ -25,6 +25,8 @@ const formPage = [
   _Files(),
   PageTitle('Color picker'),
   _Paint(),
+  PageTitle('Sortable list'),
+  _Plans(),
   PageTitle('Tabs'),
   _Menu(),
 ];
@@ -595,6 +597,44 @@ class _PaintState extends State<_Paint> {
             Icon(Icons.star_rounded, size: 64, color: _star),
           ],
         ),
+      ],
+    ),
+  );
+}
+
+class _Plans extends StatefulWidget {
+  const _Plans();
+
+  @override
+  State<_Plans> createState() => _PlansState();
+}
+
+class _PlansState extends State<_Plans> {
+  List<String> _tasks = const [
+    'Water the plants',
+    'Bake bread',
+    'Call grandma',
+    'Read a chapter',
+  ];
+
+  static const _icons = {
+    'Water the plants': Icons.water_drop_rounded,
+    'Bake bread': Icons.bakery_dining_rounded,
+    'Call grandma': Icons.call_rounded,
+    'Read a chapter': Icons.menu_book_rounded,
+  };
+
+  @override
+  Widget build(BuildContext context) => SquishSortableList(
+    semanticLabel: 'Today',
+    value: _tasks,
+    onChanged: (tasks) => setState(() => _tasks = tasks),
+    label: (task) => task,
+    builder: (context, task) => Row(
+      spacing: 12,
+      children: [
+        Expanded(child: Text(task)),
+        Icon(_icons[task], color: SquishTheme.of(context).colors.primary.color),
       ],
     ),
   );

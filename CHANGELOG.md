@@ -5,8 +5,8 @@
 The first release. Until 1.0.0 a new minor version, such as 0.2.0, can change
 names.
 
-- **34 widgets** and pop-ups for actions, forms, display, navigation, feedback and
-  rewards.
+- **45 widgets** and pop-ups for actions, forms, display, navigation, feedback,
+  learning and rewards.
 - **Real depth.** Controls have an edge, drop the moment you touch them and spring
   back.
 - **Your colours.** One seed colour makes the whole theme, for light and dark mode,

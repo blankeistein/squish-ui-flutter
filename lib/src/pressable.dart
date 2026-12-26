@@ -56,7 +56,8 @@ class SquishPressable extends StatelessWidget {
   /// An outline on the face.
   final Color? borderColor;
 
-  /// The roundness of the corners. Taken from the theme by default.
+  /// The roundness of the corners. Taken from the theme by default. An oval with
+  /// [double.infinity].
   final double? radius;
 
   /// The height of the edge. Taken from the theme by default.
