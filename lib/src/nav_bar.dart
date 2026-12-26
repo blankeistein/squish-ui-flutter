@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 
+import 'count_badge.dart';
 import 'option.dart';
 import 'press.dart';
 import 'theme.dart';
@@ -237,9 +238,9 @@ class _SquishNavBarState<T> extends State<SquishNavBar<T>> {
                               ),
                               if (item.badge case final badge?)
                                 PositionedDirectional(
-                                  start: badge.isEmpty ? 18 : 15,
+                                  start: badge.isEmpty ? 18 : 13,
                                   top: badge.isEmpty ? -2 : -7,
-                                  child: _Count(badge),
+                                  child: CountBadge(badge),
                                 ),
                             ],
                           ),
@@ -265,41 +266,6 @@ class _SquishNavBarState<T> extends State<SquishNavBar<T>> {
           ),
         );
       },
-    );
-  }
-}
-
-/// The badge on an icon.
-class _Count extends StatelessWidget {
-  const _Count(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = SquishTheme.of(context);
-    final colors = theme.colors;
-    final size = text.isEmpty ? 14.0 : 22.0;
-    return Container(
-      constraints: BoxConstraints(minWidth: size, minHeight: size),
-      padding: EdgeInsets.symmetric(horizontal: text.isEmpty ? 0 : 5),
-      decoration: ShapeDecoration(
-        color: colors.destructive.color,
-        shape: StadiumBorder(side: BorderSide(color: colors.card, width: 2)),
-      ),
-      child: text.isEmpty
-          ? null
-          : Text(
-              text,
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              style: theme.text(
-                size: 12,
-                lineHeight: 22,
-                weight: FontWeight.w800,
-                color: colors.destructive.foreground,
-              ),
-            ),
     );
   }
 }

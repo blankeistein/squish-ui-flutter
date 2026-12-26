@@ -24,6 +24,7 @@ class PickerField<R> extends StatefulWidget {
     this.leading,
     required this.text,
     this.textDirection,
+    this.content,
     required this.placeholder,
     this.chevron = false,
     this.fill = true,
@@ -61,6 +62,10 @@ class PickerField<R> extends StatefulWidget {
 
   /// Which way [text] is read, when that is not the way of the app.
   final TextDirection? textDirection;
+
+  /// Shown instead of [text], which screen readers still say. It can have buttons
+  /// of its own.
+  final Widget? content;
 
   /// Shown while nothing is chosen.
   final String placeholder;
@@ -134,13 +139,13 @@ class _PickerFieldState<R> extends State<PickerField<R>> with OpensPanel {
           squash: still ? null : state.squash,
           focusColor: state.focused ? colors.ring : null,
           child: ExcludeSemantics(
+            excluding: widget.content == null,
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 48),
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
-                ),
+                padding: widget.content == null
+                    ? const EdgeInsets.symmetric(horizontal: 16, vertical: 8)
+                    : const EdgeInsetsDirectional.fromSTEB(8, 7, 16, 7),
                 child: Row(
                   spacing: 12,
                   children: [
@@ -150,20 +155,24 @@ class _PickerFieldState<R> extends State<PickerField<R>> with OpensPanel {
                         child: leading,
                       ),
                     Expanded(
-                      child: Text(
-                        text ?? widget.placeholder,
-                        textDirection: widget.textDirection,
-                        textAlign:
-                            Directionality.of(context) == TextDirection.ltr
-                            ? TextAlign.left
-                            : TextAlign.right,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.text(
-                          weight: FontWeight.w700,
-                          color: text == null ? colors.mutedForeground : null,
-                        ),
-                      ),
+                      child:
+                          widget.content ??
+                          Text(
+                            text ?? widget.placeholder,
+                            textDirection: widget.textDirection,
+                            textAlign:
+                                Directionality.of(context) == TextDirection.ltr
+                                ? TextAlign.left
+                                : TextAlign.right,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.text(
+                              weight: FontWeight.w700,
+                              color: text == null
+                                  ? colors.mutedForeground
+                                  : null,
+                            ),
+                          ),
                     ),
                     if (widget.chevron)
                       AnimatedRotation(

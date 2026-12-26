@@ -9,12 +9,16 @@ const choiceParts = [
   _Often(),
   PageTitle('Combobox'),
   _City(),
+  PageTitle('Multi-select'),
+  _Allergies(),
   PageTitle('Code'),
   _Code(),
   PageTitle('Toggle group'),
   _Days(),
   PageTitle('Button group'),
   _Bars(),
+  PageTitle('Questionnaire'),
+  _Cookbook(),
 ];
 
 class _Often extends StatefulWidget {
@@ -44,6 +48,125 @@ class _OftenState extends State<_Often> {
       ],
     ),
   );
+}
+
+class _Allergies extends StatefulWidget {
+  const _Allergies();
+
+  @override
+  State<_Allergies> createState() => _AllergiesState();
+}
+
+class _AllergiesState extends State<_Allergies> {
+  List<String> _values = ['Nuts', 'Milk'];
+
+  @override
+  Widget build(BuildContext context) => SquishCard(
+    child: SquishMultiSelect(
+      label: 'What do you leave out?',
+      placeholder: 'Choose a few',
+      searchPlaceholder: 'Search a food',
+      helper: 'Up to five.',
+      max: 5,
+      values: _values,
+      onChanged: (values) => setState(() => _values = values),
+      options: [
+        for (final food in const [
+          'Celery',
+          'Eggs',
+          'Fish',
+          'Gluten',
+          'Milk',
+          'Mustard',
+          'Nuts',
+          'Peanuts',
+          'Prawns',
+          'Sesame',
+          'Soy',
+        ])
+          SquishOption(value: food, label: food),
+      ],
+    ),
+  );
+}
+
+class _Cookbook extends StatefulWidget {
+  const _Cookbook();
+
+  @override
+  State<_Cookbook> createState() => _CookbookState();
+}
+
+class _CookbookState extends State<_Cookbook> {
+  SquishAnswers? _answers;
+
+  static const _questions = [
+    SquishQuestion(
+      id: 'goal',
+      title: 'What do you want to cook?',
+      description: 'We start with recipes for this.',
+      options: [
+        SquishOption(
+          value: 'fast',
+          label: 'Quick dinners',
+          description: 'On the table in 20 minutes',
+          leading: Icon(Icons.bolt_rounded),
+        ),
+        SquishOption(
+          value: 'baking',
+          label: 'Bread and cakes',
+          description: 'For slow weekends',
+          leading: Icon(Icons.bakery_dining_rounded),
+        ),
+        SquishOption(
+          value: 'guests',
+          label: 'Food for friends',
+          description: 'Big pans, easy to share',
+          leading: Icon(Icons.groups_rounded),
+        ),
+      ],
+    ),
+    SquishQuestion(
+      id: 'kitchen',
+      title: 'What is in your kitchen?',
+      description: 'Choose as many as you like.',
+      multiple: true,
+      required: false,
+      options: [
+        SquishOption(value: 'oven', label: 'An oven'),
+        SquishOption(value: 'blender', label: 'A blender'),
+        SquishOption(value: 'rice', label: 'A rice cooker'),
+      ],
+    ),
+    SquishQuestion.text(
+      id: 'name',
+      title: 'What do we call you?',
+      placeholder: 'Your name',
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final answers = _answers;
+    if (answers != null) {
+      return SquishEmpty(
+        icon: const Icon(Icons.menu_book_rounded),
+        title: 'Your cookbook is ready, ${answers['name']!.first}',
+        actions: [
+          SquishButton(
+            onPressed: () => setState(() => _answers = null),
+            child: const Text('Start again'),
+          ),
+        ],
+      );
+    }
+    return SquishCard(
+      child: SquishQuestionnaire(
+        questions: _questions,
+        onDone: (answers) => setState(() => _answers = answers),
+      ),
+    );
+  }
 }
 
 class _City extends StatefulWidget {

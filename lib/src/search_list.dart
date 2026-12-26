@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'button.dart';
 import 'glyph.dart';
 import 'input.dart';
 import 'option.dart';
@@ -9,7 +10,7 @@ import 'press.dart';
 import 'theme.dart';
 
 /// A search field with a list below it. Gives the choice to [Navigator.pop], in a
-/// record.
+/// record. With [onPicked] it stays open, and more than one can be chosen.
 class SearchList<T> extends StatefulWidget {
   /// Creates a list.
   const SearchList({
@@ -20,6 +21,9 @@ class SearchList<T> extends StatefulWidget {
     this.nothing,
     required this.large,
     this.height = 300,
+    this.picked = const {},
+    this.max,
+    this.onPicked,
   });
 
   /// What there is to choose from.
@@ -40,6 +44,15 @@ class SearchList<T> extends StatefulWidget {
   /// The height of the list. It stays the same while you search.
   final double height;
 
+  /// The indexes of those that are chosen already, with [onPicked].
+  final Set<int> picked;
+
+  /// How many can be chosen, with [onPicked].
+  final int? max;
+
+  /// Called for every change, with the indexes of all that are chosen.
+  final ValueChanged<Set<int>>? onPicked;
+
   @override
   State<SearchList<T>> createState() => _SearchListState<T>();
 }
@@ -48,6 +61,10 @@ class _SearchListState<T> extends State<SearchList<T>> {
   final _text = TextEditingController();
   final _scroll = ScrollController();
   final _litKey = GlobalKey();
+  final _focus = FocusNode();
+  late final _picked = {...widget.picked};
+
+  bool get _multiple => widget.onPicked != null;
 
   /// What matches, as indexes in the options.
   late List<int> _found = [for (var i = 0; i < widget.options.length; i++) i];
@@ -66,10 +83,16 @@ class _SearchListState<T> extends State<SearchList<T>> {
   void dispose() {
     _text.dispose();
     _scroll.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
-  bool _enabled(int place) => widget.options[_found[place]].enabled;
+  bool _enabled(int place) {
+    final i = _found[place];
+    final full = _picked.length >= (widget.max ?? widget.options.length);
+    return widget.options[i].enabled &&
+        (!_multiple || !full || _picked.contains(i));
+  }
 
   /// The first one from [place] that can be chosen, or -1.
   int _nextFrom(int place, int step) {
@@ -109,8 +132,19 @@ class _SearchListState<T> extends State<SearchList<T>> {
   }
 
   void _choose(int place) {
+    // Enter, or a press next to the field, takes the focus away.
+    if (_multiple && !widget.large) _focus.requestFocus();
     if (place < 0 || !_enabled(place)) return;
-    Navigator.pop(context, (widget.options[_found[place]].value,));
+    final i = _found[place];
+    if (!_multiple) {
+      Navigator.pop(context, (widget.options[i].value,));
+      return;
+    }
+    setState(() {
+      if (!_picked.remove(i)) _picked.add(i);
+      _lit = place;
+    });
+    widget.onPicked!({..._picked});
   }
 
   void _reveal(double? alignment) {
@@ -160,6 +194,7 @@ class _SearchListState<T> extends State<SearchList<T>> {
             onKeyEvent: _onKey,
             child: SquishInput(
               controller: _text,
+              focusNode: _focus,
               autofocus: true,
               autocorrect: false,
               leading: const GlyphIcon(Glyph.search),
@@ -201,20 +236,31 @@ class _SearchListState<T> extends State<SearchList<T>> {
                   ),
           ),
         ),
+        if (_multiple && widget.large)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+            child: SquishButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(theme.words.done),
+            ),
+          ),
       ],
     );
   }
 
   Widget _row(int place, int i) {
     final option = widget.options[i];
+    final chosen = _multiple ? _picked.contains(i) : i == widget.chosen;
     return PressDetector(
-      onPressed: option.enabled ? () => _choose(place) : null,
-      button: true,
-      selected: i == widget.chosen,
-      exclusive: true,
+      onPressed: _enabled(place) ? () => _choose(place) : null,
+      button: !_multiple,
+      selected: _multiple ? null : chosen,
+      checked: _multiple ? chosen : null,
+      exclusive: _multiple ? null : true,
       builder: (context, state) => OptionRow(
         option,
-        chosen: i == widget.chosen,
+        chosen: chosen,
+        box: _multiple,
         lit: place == _lit || state.down || state.hovered || state.focused,
         large: widget.large,
       ),

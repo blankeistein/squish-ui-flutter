@@ -21,6 +21,12 @@ enum Glyph {
   /// An arrow that points down.
   chevron,
 
+  /// An arrow with a tail that points down.
+  arrow,
+
+  /// A window with a bar at the start.
+  panel,
+
   /// A page of a calendar.
   calendar,
 
@@ -95,6 +101,12 @@ enum Glyph {
         line(const [Offset(18, 6), Offset(6, 18)]);
       case chevron:
         line(const [Offset(6, 9), Offset(12, 15), Offset(18, 9)]);
+      case arrow:
+        line(const [Offset(12, 5), Offset(12, 19)]);
+        line(const [Offset(5, 12), Offset(12, 19), Offset(19, 12)]);
+      case panel:
+        path.addRRect(RRect.fromLTRBR(3, 3, 21, 21, const Radius.circular(3)));
+        line(const [Offset(9, 3), Offset(9, 21)]);
       case calendar:
         path.addRRect(
           RRect.fromLTRBR(3, 4, 21, 22, const Radius.circular(3.5)),

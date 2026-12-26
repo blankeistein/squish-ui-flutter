@@ -88,9 +88,11 @@ SquishCard(
 | `SquishRadioGroup` | The same with small round keys. |
 | `SquishSelect` | Choose one of a list. It comes up from the bottom on a phone, and opens below the button on a larger screen. |
 | `SquishCombobox` | The same for a long list, with a field to search in. |
+| `SquishMultiSelect` | A few of a list, with a field to search in. What is chosen is on the button, with a cross to take it off. |
 | `SquishSlider` | Any value between `min` and `max`, or in steps of `step`. |
 | `SquishNumberField` | A number between a minus and a plus key. Hold a key and it runs, or type it. |
 | `SquishRating` | Stars or hearts to press or slide over, also in halves. `.readOnly` only shows a value. |
+| `SquishQuestionnaire` | One question at a time, with a bar that fills up. |
 | `SquishFileUpload` | A big key to pick files with. |
 | `SquishFileItem` | One file with its preview, size, upload and error. |
 | `SquishSortableList` | Rows that you put in order, by dragging or with the arrow keys. |
@@ -98,6 +100,7 @@ SquishCard(
 | `SquishColorPanel` | The same, but always open. |
 | `SquishTabs` | Switches between parts of a screen. `variant` is `keycap` or `line`. |
 | `SquishNavBar` | The main places of an app, at the bottom of the screen. The chosen icon has the main colour. |
+| `SquishSidebar` | The places of an app next to the page. It is a drawer on a phone, and can shrink to only the icons on a larger screen. |
 | `SquishPagination` | Goes to another page of a long list. It shows as many numbers as fit. |
 | `SquishBreadcrumb` | The way from the start to the page you are on. With `max` the middle goes in a menu. |
 | `SquishMenu` | A list of actions behind a button, with ticks and choices if you like. It comes up from the bottom on a phone. |
@@ -124,6 +127,7 @@ SquishCard(
 | `SquishMessage` | What one person says in a chat, with their picture, name and the time. |
 | `SquishBubble` | One bubble of it. With `onPressed` it is an answer to choose. |
 | `SquishTypingBubble` | Hopping dots, while someone writes. |
+| `SquishMessageList` | A whole conversation. It stays at the newest message, unless you are reading something older. |
 | `showSquishDialog` | A dialog in the middle of the screen, with a `SquishDialog` in it. |
 | `showSquishConfirm` | Asks a question, and gives `true` or `false`. |
 | `showSquishSearch` | Asks where to go, with a field to search in. Good for Ctrl + K. |
@@ -183,6 +187,38 @@ SquishCombobox(
   options: [
     for (final city in cities) SquishOption(value: city.id, label: city.name),
   ],
+)
+```
+
+### Questions
+
+`SquishQuestionnaire` asks one question at a time, for a quiz or for the first steps
+in an app. Give a question a `check` to say what is wrong with an answer.
+
+```dart
+SquishQuestionnaire(
+  questions: const [
+    SquishQuestion(
+      id: 'goal',
+      title: 'What do you want to cook?',
+      options: [
+        SquishOption(value: 'fast', label: 'Quick dinners'),
+        SquishOption(value: 'baking', label: 'Bread and cakes'),
+      ],
+    ),
+    SquishQuestion(
+      id: 'kitchen',
+      title: 'What is in your kitchen?',
+      multiple: true,
+      required: false,
+      options: [
+        SquishOption(value: 'oven', label: 'An oven'),
+        SquishOption(value: 'blender', label: 'A blender'),
+      ],
+    ),
+    SquishQuestion.text(id: 'name', title: 'What do we call you?'),
+  ],
+  onDone: (answers) => save(answers['goal']!.first),
 )
 ```
 
@@ -311,6 +347,51 @@ Column(
       child: const Text('Coming!'),
     ),
   ],
+)
+```
+
+`SquishMessageList` starts at the newest message and stays there when more come in.
+Whoever is reading something older is left in peace, and gets a button with the
+number of new messages.
+
+```dart
+final list = SquishMessageListController();
+
+Expanded(
+  child: SquishMessageList(
+    controller: list, // list.toEnd() after sending something
+    onStart: hasOlder ? loadOlder : null,
+    children: [
+      for (final message in messages)
+        SquishMessage(
+          key: ValueKey(message.id),
+          mine: message.mine,
+          children: [SquishBubble(child: Text(message.text))],
+        ),
+    ],
+  ),
+)
+```
+
+### Sidebar
+
+The places are the same as those of a `SquishNavBar`. Put a `SquishSidebarTrigger` at
+the top of your page to open and close it.
+
+```dart
+SquishSidebar(
+  value: page,
+  onChanged: (value) => setState(() => page = value),
+  groups: const [
+    SquishSidebarGroup(
+      label: 'Cooking',
+      items: [
+        SquishNavItem(value: 0, label: 'Recipes', icon: Icon(Icons.menu_book)),
+        SquishNavItem(value: 1, label: 'Shopping', icon: Icon(Icons.list), badge: '4'),
+      ],
+    ),
+  ],
+  child: pages[page],
 )
 ```
 

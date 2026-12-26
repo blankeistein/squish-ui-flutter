@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 import 'glyph.dart';
@@ -13,6 +15,7 @@ class OptionRow extends StatelessWidget {
     required this.chosen,
     required this.lit,
     required this.large,
+    this.box = false,
   });
 
   /// What it is for.
@@ -26,6 +29,9 @@ class OptionRow extends StatelessWidget {
 
   /// Whether it is for fingers.
   final bool large;
+
+  /// Whether the tick has a box, because more than one can be chosen.
+  final bool box;
 
   @override
   Widget build(BuildContext context) {
@@ -73,20 +79,29 @@ class OptionRow extends StatelessWidget {
               ),
               SizedBox.square(
                 dimension: 24,
-                child: chosen
+                child: chosen || box
                     ? DecoratedBox(
                         decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: colors.primary.color,
-                        ),
-                        child: Center(
-                          child: GlyphIcon(
-                            Glyph.check,
-                            size: 16,
-                            stroke: 3.5,
-                            color: colors.primary.foreground,
+                          borderRadius: BorderRadius.circular(
+                            box ? math.min(theme.radius * 0.45, 8) : 12,
                           ),
+                          color: chosen
+                              ? colors.primary.color
+                              : colors.background,
+                          border: chosen
+                              ? null
+                              : Border.all(width: 2, color: colors.input),
                         ),
+                        child: chosen
+                            ? Center(
+                                child: GlyphIcon(
+                                  Glyph.check,
+                                  size: 16,
+                                  stroke: 3.5,
+                                  color: colors.primary.foreground,
+                                ),
+                              )
+                            : null,
                       )
                     : null,
               ),

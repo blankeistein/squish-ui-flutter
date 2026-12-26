@@ -22,6 +22,10 @@ enum PopupPlace {
   /// Just off the bottom. You can drag it away.
   bottom,
 
+  /// Just off the side where lines start, as high as the screen. You can drag it
+  /// away.
+  start,
+
   /// Next to the control that opened it.
   anchor,
 }
@@ -89,7 +93,7 @@ class PopupPanelRoute<T> extends PopupRoute<T> {
         ? 0
         : switch (place) {
             PopupPlace.center => center,
-            PopupPlace.bottom => bottom,
+            PopupPlace.bottom || PopupPlace.start => bottom,
             PopupPlace.anchor => anchor,
           },
   );
@@ -123,6 +127,7 @@ class PopupPanelRoute<T> extends PopupRoute<T> {
               draggable: dismissible,
               child: child,
             ),
+            PopupPlace.start => _Start(animation: animation, child: child),
             PopupPlace.anchor => _Anchored(
               animation: animation,
               anchor: anchor!(),
@@ -384,6 +389,99 @@ class _BottomState extends State<_Bottom> with SingleTickerProviderStateMixin {
                   ),
                 ),
                 child: panel,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Start extends StatefulWidget {
+  const _Start({required this.animation, required this.child});
+
+  final Animation<double> animation;
+  final Widget child;
+
+  @override
+  State<_Start> createState() => _StartState();
+}
+
+class _StartState extends State<_Start> with SingleTickerProviderStateMixin {
+  /// How far it is dragged to the side.
+  late final AnimationController _drag;
+  late final CurvedAnimation _slide;
+
+  @override
+  void initState() {
+    super.initState();
+    _drag = AnimationController.unbounded(vsync: this);
+    _slide = CurvedAnimation(
+      parent: widget.animation,
+      curve: _BottomState._bounce,
+      reverseCurve: Curves.easeIn,
+    );
+  }
+
+  @override
+  void dispose() {
+    _slide.dispose();
+    _drag.dispose();
+    super.dispose();
+  }
+
+  void _onEnd(double speed) {
+    if (speed > 500 || (_drag.value > 90 && speed > -100)) {
+      Navigator.pop(context);
+    } else {
+      unawaited(
+        _drag.animateTo(
+          0,
+          duration: const Duration(milliseconds: 300),
+          curve: _BottomState._bounce,
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final screen = MediaQuery.of(context);
+    final direction = Directionality.of(context);
+    // Towards the side is always more than 0.
+    final away = direction == TextDirection.ltr ? -1.0 : 1.0;
+    final padding = EdgeInsets.only(
+      left: math.max(12, screen.padding.left),
+      right: math.max(12, screen.padding.right),
+      top: math.max(12, screen.padding.top),
+      bottom: math.max(12, screen.padding.bottom) + screen.viewInsets.bottom,
+    );
+
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: SlideTransition(
+        position: _slide.drive(
+          Tween(begin: const Offset(-1.1, 0), end: Offset.zero),
+        ),
+        textDirection: direction,
+        child: AnimatedBuilder(
+          animation: _drag,
+          builder: (context, child) => Transform.translate(
+            offset: Offset(away * math.max(0, _drag.value), 0),
+            child: child,
+          ),
+          child: GestureDetector(
+            excludeFromSemantics: true,
+            onHorizontalDragUpdate: (details) =>
+                _drag.value += details.primaryDelta! * away,
+            onHorizontalDragEnd: (details) =>
+                _onEnd((details.primaryVelocity ?? 0) * away),
+            child: Padding(
+              padding: padding,
+              child: PopupPanel(
+                radius: SquishTheme.of(context).radius * 1.5,
+                child: widget.child,
               ),
             ),
           ),

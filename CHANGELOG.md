@@ -2,20 +2,23 @@
 
 ## Unreleased
 
-28 new widgets, which makes 73. Code for 0.2.0 works without changes.
+32 new widgets, which makes 77. Code for 0.2.0 works without changes.
 
 - **Charts.** `SquishBarChart`, `SquishLineChart` and `SquishDonutChart`, in
   colours that are easy to tell apart.
-- **Chat.** `SquishMessage`, `SquishBubble` and `SquishTypingBubble`.
-- **Forms.** `SquishInputOtp`, `SquishCombobox`, `SquishRadioGroup`,
-  `SquishToggle` and `SquishToggleGroup`.
+- **Chat.** `SquishMessage`, `SquishBubble`, `SquishTypingBubble` and
+  `SquishMessageList`, which follows new messages but never moves what you read.
+- **Forms.** `SquishInputOtp`, `SquishCombobox`, `SquishMultiSelect`,
+  `SquishQuestionnaire`, `SquishRadioGroup`, `SquishToggle` and
+  `SquishToggleGroup`.
 - **Content.** `SquishItem`, `SquishItemGroup`, `SquishTable`, `SquishAlert`,
   `SquishEmpty`, `SquishCarousel`, `SquishSeparator` and `SquishKeys`.
 - **Loading.** `SquishSpinner` and `SquishSkeleton`.
 - **Pop-ups.** `SquishTooltip`, `SquishPopover`, `SquishContextMenu` and
   `showSquishSearch`.
-- **Getting around.** `SquishPagination`, `SquishBreadcrumb` and
+- **Getting around.** `SquishSidebar`, `SquishPagination`, `SquishBreadcrumb` and
   `SquishButtonGroup`.
+- `SquishRadioCards` with an `error` are red.
 
 ## 0.2.0
 

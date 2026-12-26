@@ -27,6 +27,8 @@ class SquishTooltip extends StatefulWidget {
     super.key,
     required this.message,
     this.delay = const Duration(milliseconds: 200),
+    this.beside = false,
+    this.enabled = true,
     required this.child,
   });
 
@@ -35,6 +37,12 @@ class SquishTooltip extends StatefulWidget {
 
   /// How long a mouse rests on it before the tooltip appears.
   final Duration delay;
+
+  /// Whether it goes next to [child] instead of above it, for icons in a column.
+  final bool beside;
+
+  /// Whether it appears at all.
+  final bool enabled;
 
   /// What it is about.
   final Widget child;
@@ -73,7 +81,7 @@ class _SquishTooltipState extends State<SquishTooltip>
 
   void _show() {
     _timer?.cancel();
-    if (!mounted) return;
+    if (!mounted || !widget.enabled) return;
     _overlay.show();
     if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
       _motion.value = 1;
@@ -113,7 +121,7 @@ class _SquishTooltipState extends State<SquishTooltip>
     controller: _overlay,
     overlayChildBuilder: _bubble,
     child: Semantics(
-      tooltip: widget.message,
+      tooltip: widget.enabled ? widget.message : null,
       child: Focus(
         canRequestFocus: false,
         skipTraversal: true,
@@ -157,12 +165,19 @@ class _SquishTooltipState extends State<SquishTooltip>
     final target = box.localToGlobal(Offset.zero, ancestor: screen) & box.size;
     final safe = (MediaQuery.paddingOf(context) + const EdgeInsets.all(8))
         .deflateRect(Offset.zero & screen.size);
-    final above = target.top - safe.top > 72;
+    final ltr = Directionality.of(context) == TextDirection.ltr;
+    final side = widget.beside
+        ? ltr
+              ? AxisDirection.right
+              : AxisDirection.left
+        : target.top - safe.top > 72
+        ? AxisDirection.up
+        : AxisDirection.down;
 
     return IgnorePointer(
       child: ExcludeSemantics(
         child: CustomSingleChildLayout(
-          delegate: _NextTo(target, safe, above: above),
+          delegate: _NextTo(target, safe, side),
           child: AnimatedBuilder(
             animation: _motion,
             builder: (context, child) => Opacity(
@@ -172,7 +187,12 @@ class _SquishTooltipState extends State<SquishTooltip>
                     ? 0.9 + 0.1 * _motion.value
                     : 0.75 +
                           0.25 * SquishCurves.release.transform(_motion.value),
-                alignment: above ? Alignment.bottomCenter : Alignment.topCenter,
+                alignment: switch (side) {
+                  AxisDirection.up => Alignment.bottomCenter,
+                  AxisDirection.down => Alignment.topCenter,
+                  AxisDirection.right => Alignment.centerLeft,
+                  AxisDirection.left => Alignment.centerRight,
+                },
                 child: child,
               ),
             ),
@@ -180,7 +200,7 @@ class _SquishTooltipState extends State<SquishTooltip>
               painter: _BubblePainter(
                 target: target,
                 safe: safe,
-                above: above,
+                side: side,
                 color: colors.foreground,
                 radius: theme.radius * 0.65,
               ),
@@ -209,11 +229,11 @@ class _SquishTooltipState extends State<SquishTooltip>
 }
 
 class _NextTo extends SingleChildLayoutDelegate {
-  const _NextTo(this.target, this.safe, {required this.above});
+  const _NextTo(this.target, this.safe, this.side);
 
   final Rect target;
   final Rect safe;
-  final bool above;
+  final AxisDirection side;
 
   static const _gap = 10.0;
 
@@ -228,14 +248,20 @@ class _NextTo extends SingleChildLayoutDelegate {
       BoxConstraints(maxWidth: math.min(320, safe.width));
 
   @override
-  Offset getPositionForChild(Size size, Size childSize) => Offset(
-    _left(target, safe, childSize.width),
-    above ? target.top - _gap - childSize.height : target.bottom + _gap,
-  );
+  Offset getPositionForChild(Size size, Size childSize) {
+    final x = _left(target, safe, childSize.width);
+    final y = target.center.dy - childSize.height / 2;
+    return switch (side) {
+      AxisDirection.up => Offset(x, target.top - _gap - childSize.height),
+      AxisDirection.down => Offset(x, target.bottom + _gap),
+      AxisDirection.right => Offset(target.right + _gap, y),
+      AxisDirection.left => Offset(target.left - _gap - childSize.width, y),
+    };
+  }
 
   @override
   bool shouldRelayout(_NextTo old) =>
-      old.target != target || old.safe != safe || old.above != above;
+      old.target != target || old.safe != safe || old.side != side;
 }
 
 /// A dark label with a small arrow that points at its target.
@@ -243,14 +269,14 @@ class _BubblePainter extends CustomPainter {
   const _BubblePainter({
     required this.target,
     required this.safe,
-    required this.above,
+    required this.side,
     required this.color,
     required this.radius,
   });
 
   final Rect target;
   final Rect safe;
-  final bool above;
+  final AxisDirection side;
   final Color color;
   final double radius;
 
@@ -264,8 +290,14 @@ class _BubblePainter extends CustomPainter {
     final x = (target.center.dx - _NextTo._left(target, safe, size.width))
         .clamp(16.0, math.max(16.0, size.width - 16))
         .toDouble();
+    final arrow = switch (side) {
+      AxisDirection.up => Offset(x, size.height - 2),
+      AxisDirection.down => Offset(x, 2),
+      AxisDirection.right => Offset(2, size.height / 2),
+      AxisDirection.left => Offset(size.width - 2, size.height / 2),
+    };
     canvas
-      ..translate(x, above ? size.height - 2 : 2)
+      ..translate(arrow.dx, arrow.dy)
       ..rotate(math.pi / 4)
       ..drawRRect(
         RRect.fromRectAndRadius(
@@ -280,7 +312,7 @@ class _BubblePainter extends CustomPainter {
   bool shouldRepaint(_BubblePainter old) =>
       old.target != target ||
       old.safe != safe ||
-      old.above != above ||
+      old.side != side ||
       old.color != color ||
       old.radius != radius;
 }

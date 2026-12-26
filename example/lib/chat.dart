@@ -4,9 +4,17 @@ import 'package:material_ui/material_ui.dart';
 import 'package:squish_ui/squish_ui.dart';
 
 import 'form.dart';
+import 'kitchen.dart';
 
 /// Talking to someone.
-const chatParts = [PageTitle('Chat'), _Chat()];
+const chatParts = [
+  PageTitle('Chat'),
+  _Chat(),
+  PageTitle('Message list'),
+  _Conversation(),
+  PageTitle('Sidebar'),
+  _Kitchen(),
+];
 
 class _Chat extends StatefulWidget {
   const _Chat();
@@ -111,4 +119,108 @@ class _ChatState extends State<_Chat> {
       ],
     );
   }
+}
+
+class _Conversation extends StatefulWidget {
+  const _Conversation();
+
+  @override
+  State<_Conversation> createState() => _ConversationState();
+}
+
+class _ConversationState extends State<_Conversation> {
+  final _list = SquishMessageListController();
+  final _text = TextEditingController();
+  Timer? _timer;
+
+  final _messages = [
+    (mine: false, text: 'Who takes the tent?'),
+    (mine: true, text: 'Me. It fits four.'),
+    (mine: false, text: 'Then I bring the stove and something to eat.'),
+    (mine: true, text: 'Not the soup from last time, please.'),
+    (mine: false, text: 'That was one time!'),
+    (mine: false, text: 'Fine. Noodles, eggs and a lot of chilli.'),
+    (mine: true, text: 'Now we are talking.'),
+    (mine: false, text: 'The train leaves at 7:10. Will you wake up?'),
+  ];
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _text.dispose();
+    super.dispose();
+  }
+
+  void _add({required bool mine, required String text}) =>
+      setState(() => _messages.add((mine: mine, text: text)));
+
+  void _send() {
+    final text = _text.text.trim();
+    if (text.isEmpty) return;
+    _text.clear();
+    _add(mine: true, text: text);
+    _list.toEnd();
+  }
+
+  /// Long enough to scroll up first.
+  void _later() {
+    _timer?.cancel();
+    _timer = Timer(
+      const Duration(seconds: 2),
+      () => _add(mine: false, text: 'By the way, it may rain.'),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => SquishCard(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 14,
+      children: [
+        SizedBox(
+          height: 360,
+          child: SquishMessageList(
+            controller: _list,
+            padding: EdgeInsets.zero,
+            children: [
+              for (final (i, message) in _messages.indexed)
+                SquishMessage(
+                  key: ValueKey(i),
+                  mine: message.mine,
+                  children: [SquishBubble(child: Text(message.text))],
+                ),
+            ],
+          ),
+        ),
+        SquishInput(
+          controller: _text,
+          placeholder: 'Write a message',
+          textInputAction: TextInputAction.send,
+          onSubmitted: (_) => _send(),
+        ),
+        SquishButton(
+          variant: SquishButtonVariant.outline,
+          onPressed: _later,
+          child: const Text('Get one in 2 seconds'),
+        ),
+      ],
+    ),
+  );
+}
+
+class _Kitchen extends StatelessWidget {
+  const _Kitchen();
+
+  @override
+  Widget build(BuildContext context) => SquishCard(
+    title: const Text('It needs a whole screen'),
+    description: const Text('A drawer on a phone, a bar on a tablet.'),
+    footer: SquishButton(
+      onPressed: () => Navigator.push(
+        context,
+        MaterialPageRoute<void>(builder: (_) => const KitchenPage()),
+      ),
+      child: const Text('Open the kitchen'),
+    ),
+  );
 }

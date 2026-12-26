@@ -58,6 +58,13 @@ class SquishWords {
     this.typing = 'Is typing',
     this.ascending = 'lowest first',
     this.descending = 'highest first',
+    this.question = 'Question',
+    this.skip = 'Skip',
+    this.chooseFirst = 'Choose an answer first.',
+    this.writeFirst = 'Write an answer first.',
+    this.newest = 'Newest messages',
+    this.newMessages = 'new',
+    this.menu = 'Menu',
     this.months = const [
       'January',
       'February',
@@ -142,6 +149,13 @@ class SquishWords {
     typing: 'Sedang mengetik',
     ascending: 'dari yang terkecil',
     descending: 'dari yang terbesar',
+    question: 'Pertanyaan',
+    skip: 'Lewati',
+    chooseFirst: 'Pilih jawaban dulu.',
+    writeFirst: 'Tulis jawaban dulu.',
+    newest: 'Pesan terbaru',
+    newMessages: 'baru',
+    menu: 'Menu',
     months: [
       'Januari',
       'Februari',
@@ -317,6 +331,27 @@ class SquishWords {
   /// After the name of a column that is sorted this way.
   final String descending;
 
+  /// Before the number of a question.
+  final String question;
+
+  /// Goes on without an answer.
+  final String skip;
+
+  /// When someone goes on without a choice.
+  final String chooseFirst;
+
+  /// When someone goes on without writing anything.
+  final String writeFirst;
+
+  /// Goes to the end of a conversation.
+  final String newest;
+
+  /// After the number of messages that someone has not seen yet.
+  final String newMessages;
+
+  /// Opens the places of an app.
+  final String menu;
+
   /// Twelve, from January to December.
   final List<String> months;
 
@@ -427,6 +462,13 @@ class SquishWords {
       other.typing == typing &&
       other.ascending == ascending &&
       other.descending == descending &&
+      other.question == question &&
+      other.skip == skip &&
+      other.chooseFirst == chooseFirst &&
+      other.writeFirst == writeFirst &&
+      other.newest == newest &&
+      other.newMessages == newMessages &&
+      other.menu == menu &&
       listEquals(other.months, months) &&
       listEquals(other.shortMonths, shortMonths) &&
       listEquals(other.weekdays, weekdays) &&
@@ -484,6 +526,13 @@ class SquishWords {
     typing,
     ascending,
     descending,
+    question,
+    skip,
+    chooseFirst,
+    writeFirst,
+    newest,
+    newMessages,
+    menu,
     Object.hashAll(months),
     Object.hashAll(shortMonths),
     Object.hashAll(weekdays),
