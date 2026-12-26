@@ -4,6 +4,7 @@ import 'package:squish_ui/squish_ui.dart';
 import 'display.dart';
 import 'form.dart';
 import 'popups.dart';
+import 'rewards.dart';
 
 void main() => runApp(const Gallery());
 
@@ -199,6 +200,7 @@ class _HomeState extends State<_Home> {
     _Trip(),
     PageTitle('Progress'),
     _Goals(),
+    ...rewardParts,
     ...displayParts,
   ];
 
@@ -382,26 +384,14 @@ class _OrderState extends State<_Order> {
     footer: Row(
       spacing: 12,
       children: [
-        SquishButton.icon(
+        SquishNumberField(
+          value: _cups,
+          min: 1,
+          max: 9,
+          fieldWidth: 60,
           variant: SquishButtonVariant.secondary,
-          onPressed: _cups > 1 ? () => setState(() => _cups--) : null,
-          icon: const Icon(Icons.remove_rounded),
-          semanticLabel: 'One less',
-        ),
-        SizedBox(
-          width: 28,
-          child: Text(
-            '$_cups',
-            textAlign: TextAlign.center,
-            style: SquishTheme.of(context)
-                .text(size: 18, weight: FontWeight.w800),
-          ),
-        ),
-        SquishButton.icon(
-          variant: SquishButtonVariant.secondary,
-          onPressed: _cups < 9 ? () => setState(() => _cups++) : null,
-          icon: const Icon(Icons.add_rounded),
-          semanticLabel: 'One more',
+          semanticLabel: 'Cups',
+          onChanged: (value) => setState(() => _cups = value),
         ),
         Expanded(
           child: SquishButton(

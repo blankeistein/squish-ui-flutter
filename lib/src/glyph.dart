@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
+import 'svg.dart';
+
 /// The few icons that the widgets need, so you do not have to add an icon font.
 enum Glyph {
   /// A tick.
@@ -9,6 +11,9 @@ enum Glyph {
 
   /// A short line.
   minus,
+
+  /// A cross of a flat and an upright line.
+  plus,
 
   /// A cross.
   close,
@@ -26,7 +31,16 @@ enum Glyph {
   alert,
 
   /// Three quarters of a circle.
-  loading;
+  loading,
+
+  /// A snowflake.
+  snow,
+
+  /// A cloud with an arrow up.
+  upload,
+
+  /// A sheet of paper with a folded corner.
+  file;
 
   /// On a grid of 24 by 24.
   Path get _path {
@@ -37,6 +51,9 @@ enum Glyph {
         line(const [Offset(20, 6), Offset(9, 17), Offset(4, 12)]);
       case minus:
         line(const [Offset(5, 12), Offset(19, 12)]);
+      case plus:
+        line(const [Offset(5, 12), Offset(19, 12)]);
+        line(const [Offset(12, 5), Offset(12, 19)]);
       case close:
         line(const [Offset(6, 6), Offset(18, 18)]);
         line(const [Offset(18, 6), Offset(6, 18)]);
@@ -61,6 +78,31 @@ enum Glyph {
           0,
           math.pi * 1.5,
         );
+      case snow:
+        for (var i = 0; i < 6; i++) {
+          final along = Offset.fromDirection(math.pi / 3 * i + math.pi / 2);
+          final across = Offset(-along.dy, along.dx);
+          const middle = Offset(12, 12);
+          line([middle, middle + along * 10]);
+          line([
+            middle + along * 9 + across * 3,
+            middle + along * 6,
+            middle + along * 9 - across * 3,
+          ]);
+        }
+      case upload:
+        path.addPath(
+          svgPath('M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2'),
+          Offset.zero,
+        );
+        line(const [Offset(12, 21), Offset(12, 12)]);
+        line(const [Offset(8, 16), Offset(12, 12), Offset(16, 16)]);
+      case file:
+        path.addPath(
+          svgPath('M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'),
+          Offset.zero,
+        );
+        line(const [Offset(14, 2), Offset(14, 8), Offset(20, 8)]);
     }
     return path;
   }

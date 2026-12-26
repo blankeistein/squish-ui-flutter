@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:squish_ui/squish_ui.dart';
 
@@ -15,6 +17,12 @@ const formPage = [
   _Settings(),
   PageTitle('Slider'),
   _Sound(),
+  PageTitle('Number field'),
+  _Amounts(),
+  PageTitle('Rating'),
+  _Review(),
+  PageTitle('File upload'),
+  _Files(),
   PageTitle('Tabs'),
   _Menu(),
 ];
@@ -379,6 +387,158 @@ class _MenuState extends State<_Menu> {
       Text(
         '$_drink in the ${_time.toLowerCase()}',
         style: SquishTheme.of(context).text(),
+      ),
+    ],
+  );
+}
+
+class _Amounts extends StatefulWidget {
+  const _Amounts();
+
+  @override
+  State<_Amounts> createState() => _AmountsState();
+}
+
+class _AmountsState extends State<_Amounts> {
+  int _cookies = 6;
+  double _weight = 1.5;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: 32,
+    runSpacing: 20,
+    children: [
+      IntrinsicWidth(
+        child: SquishNumberField(
+          label: 'Cookies',
+          helper: 'Hold a key to go faster',
+          value: _cookies,
+          min: 1,
+          max: 99,
+          onChanged: (value) => setState(() => _cookies = value),
+        ),
+      ),
+      IntrinsicWidth(
+        child: SquishNumberField(
+          label: 'Flour',
+          value: _weight,
+          min: 0,
+          max: 10,
+          step: 0.25,
+          size: SquishButtonSize.large,
+          variant: SquishButtonVariant.outline,
+          fieldWidth: 128,
+          format: (value) => '$value kg',
+          onChanged: (value) => setState(() => _weight = value),
+        ),
+      ),
+    ],
+  );
+}
+
+class _Review extends StatefulWidget {
+  const _Review();
+
+  @override
+  State<_Review> createState() => _ReviewState();
+}
+
+class _ReviewState extends State<_Review> {
+  double _stars = 3;
+  double _hearts = 2.5;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: 20,
+    children: [
+      SquishRating(
+        label: 'How was the pie?',
+        value: _stars,
+        onChanged: (value) => setState(() => _stars = value),
+      ),
+      SquishRating(
+        label: 'With halves',
+        value: _hearts,
+        step: 0.5,
+        icon: SquishRatingIcon.heart,
+        onChanged: (value) => setState(() => _hearts = value),
+      ),
+      Row(
+        spacing: 10,
+        children: [
+          const SquishRating.readOnly(value: 4.3, semanticLabel: 'Average'),
+          Flexible(
+            child: Text(
+              '4.3 from 128 people',
+              style: SquishTheme.of(context).text(
+                size: 14,
+                lineHeight: 20,
+                color: SquishTheme.of(context).colors.mutedForeground,
+              ),
+            ),
+          ),
+        ],
+      ),
+    ],
+  );
+}
+
+class _Files extends StatefulWidget {
+  const _Files();
+
+  @override
+  State<_Files> createState() => _FilesState();
+}
+
+class _FilesState extends State<_Files> {
+  static const _names = ['pie-crust.pdf', 'oven-times.pdf', 'shopping.txt'];
+
+  /// How far the made-up uploads are, by name.
+  final _progress = <String, double>{};
+  Timer? _timer;
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  void _add() {
+    final next = _names.where((name) => !_progress.containsKey(name));
+    if (next.isEmpty) return;
+    setState(() => _progress[next.first] = 0);
+    _timer ??= Timer.periodic(const Duration(milliseconds: 250), (timer) {
+      setState(
+        () => _progress.updateAll((_, at) => (at + 0.09).clamp(0.0, 1.0)),
+      );
+      if (_progress.values.every((at) => at == 1)) {
+        timer.cancel();
+        _timer = null;
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    spacing: 12,
+    children: [
+      SquishFileUpload(
+        title: 'Add your recipes',
+        description: 'This one adds sample files',
+        onPressed: _progress.length < _names.length ? _add : null,
+      ),
+      for (final MapEntry(key: name, value: progress) in _progress.entries)
+        SquishFileItem(
+          key: ValueKey(name),
+          name: name,
+          bytes: 48000 * name.length,
+          progress: progress,
+          onRemove: () => setState(() => _progress.remove(name)),
+        ),
+      const SquishFileItem(
+        name: 'cinnamon-buns.mov',
+        error: 'Too big. Keep it under 5 MB.',
       ),
     ],
   );

@@ -17,6 +17,11 @@ class SquishWords {
     this.pickDays = 'Pick your days',
     this.previousMonth = 'Previous month',
     this.nextMonth = 'Next month',
+    this.increase = 'Increase',
+    this.decrease = 'Decrease',
+    this.remove = 'Remove',
+    this.outOf = 'of',
+    this.openReward = 'Open your reward',
     this.months = const [
       'January',
       'February',
@@ -58,6 +63,11 @@ class SquishWords {
     pickDays: 'Pilih rentang tanggal',
     previousMonth: 'Bulan sebelumnya',
     nextMonth: 'Bulan berikutnya',
+    increase: 'Tambah',
+    decrease: 'Kurangi',
+    remove: 'Hapus',
+    outOf: 'dari',
+    openReward: 'Buka hadiahmu',
     months: [
       'Januari',
       'Februari',
@@ -107,6 +117,21 @@ class SquishWords {
 
   /// Goes on one month.
   final String nextMonth;
+
+  /// Makes a number larger.
+  final String increase;
+
+  /// Makes a number smaller.
+  final String decrease;
+
+  /// Takes a file away. The name of the file comes after it.
+  final String remove;
+
+  /// Between a rating and the highest one, as in "3 of 5".
+  final String outOf;
+
+  /// Opens a chest or a gift.
+  final String openReward;
 
   /// Twelve, from January to December.
   final List<String> months;
@@ -164,6 +189,11 @@ class SquishWords {
       other.pickDays == pickDays &&
       other.previousMonth == previousMonth &&
       other.nextMonth == nextMonth &&
+      other.increase == increase &&
+      other.decrease == decrease &&
+      other.remove == remove &&
+      other.outOf == outOf &&
+      other.openReward == openReward &&
       listEquals(other.months, months) &&
       listEquals(other.shortMonths, shortMonths) &&
       listEquals(other.weekdays, weekdays) &&
@@ -178,6 +208,11 @@ class SquishWords {
     pickDays,
     previousMonth,
     nextMonth,
+    increase,
+    decrease,
+    remove,
+    outOf,
+    openReward,
     Object.hashAll(months),
     Object.hashAll(shortMonths),
     Object.hashAll(weekdays),

@@ -43,6 +43,8 @@ class SquishInput extends StatefulWidget {
     this.minLines,
     this.maxLines = 1,
     this.textAlign = TextAlign.start,
+    this.style,
+    this.padding = 12,
     this.keyboardType,
     this.textInputAction,
     this.textCapitalization = TextCapitalization.none,
@@ -105,6 +107,12 @@ class SquishInput extends StatefulWidget {
 
   /// Where the text goes.
   final TextAlign textAlign;
+
+  /// Changes the look of the text, such as its size or weight.
+  final TextStyle? style;
+
+  /// The space above and below the text.
+  final double padding;
 
   /// The kind of keyboard on phones.
   final TextInputType? keyboardType;
@@ -246,7 +254,7 @@ class _SquishInputState extends State<SquishInput>
     final colors = theme.colors;
     final invalid = widget.error != null;
     final focused = _focus.hasFocus;
-    final style = theme.text();
+    final style = theme.text().merge(widget.style);
     final accent = invalid ? colors.destructive.color : colors.primary.color;
 
     final text = RepaintBoundary(
@@ -303,9 +311,9 @@ class _SquishInputState extends State<SquishInput>
         child: Padding(
           padding: EdgeInsetsDirectional.fromSTEB(
             widget.leading == null ? 16 : 0,
-            12,
+            widget.padding,
             widget.trailing == null ? 16 : 0,
-            12,
+            widget.padding,
           ),
           child: Stack(
             children: [

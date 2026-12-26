@@ -3,7 +3,7 @@
 Playful Flutter widgets with real depth. Every control drops the moment you touch
 it and springs back when you let go. One seed colour makes the whole theme.
 
-<img src="https://raw.githubusercontent.com/blankeistein/squish-ui-flutter/main/doc/gallery.png" alt="The gallery app in four colours: buttons, a form, a menu that came up from the bottom, and avatars with an accordion above the navigation bar" width="830">
+<img src="https://raw.githubusercontent.com/blankeistein/squish-ui-flutter/main/doc/gallery.png" alt="The gallery app in four colours: buttons, a form, a menu that came up from the bottom, and a streak above a chest and a gift that just opened with confetti" width="830">
 
 This is the Flutter version of [Squish UI](https://github.com/blankeistein/squish-ui)
 for the web. See what is new in the [changelog](CHANGELOG.md).
@@ -69,6 +69,10 @@ SquishCard(
 | `SquishRadioCards` | Big cards to choose one of. |
 | `SquishSelect` | Choose one of a list. It comes up from the bottom on a phone, and opens below the button on a larger screen. |
 | `SquishSlider` | Any value between `min` and `max`, or in steps of `step`. |
+| `SquishNumberField` | A number between a minus and a plus key. Hold a key and it runs, or type it. |
+| `SquishRating` | Stars or hearts to press or slide over, also in halves. `.readOnly` only shows a value. |
+| `SquishFileUpload` | A big key to pick files with. |
+| `SquishFileItem` | One file with its preview, size, upload and error. |
 | `SquishTabs` | Switches between parts of a screen. `variant` is `keycap` or `line`. |
 | `SquishNavBar` | The main places of an app, at the bottom of the screen. The chosen icon has the main colour. |
 | `SquishMenu` | A list of actions behind a button, with ticks and choices if you like. It comes up from the bottom on a phone. |
@@ -76,12 +80,17 @@ SquishCard(
 | `SquishBadge` | A small label or number in one of seven looks. |
 | `SquishAvatar` | A round picture, or initials when there is none. `status` adds a dot. |
 | `SquishAvatarGroup` | Avatars that overlap. With `max` the last one counts the rest. |
+| `SquishStreak` | Days in a row, with a flame and a week of ticks, snowflakes and crosses. |
+| `SquishFlame` | Only the flame, for a small count in a header. |
+| `SquishRewardChest` | A chest or a gift that wiggles until someone opens it. |
+| `SquishRewardIcon` | An icon on a coin, for what is inside. |
 | `SquishDatePicker` | A field that opens a calendar, for one day or with `.range` for a first and last day. |
 | `SquishCalendar` | The calendar itself. Tap the month to jump to another month or year. |
 | `showSquishDialog` | A dialog in the middle of the screen, with a `SquishDialog` in it. |
 | `showSquishConfirm` | Asks a question, and gives `true` or `false`. |
 | `showSquishSheet` | A sheet from the bottom that you can drag away, with a `SquishSheet` in it. |
 | `showSquishToast` | A short message at the bottom. New ones stack on top. |
+| `showSquishConfetti` | Confetti in the colours of the theme. |
 | `SquishPressable` | The press itself, for controls of your own. |
 
 The [gallery app](example) shows all of them.
@@ -113,6 +122,53 @@ SquishSelect(
 ```
 
 `SquishRadioCards` and `SquishTabs` take the same `SquishOption`s.
+
+`SquishNumberField` counts in whole numbers for an `int`, and in decimals for a
+`double`.
+
+### Files
+
+This package has no other packages in it, so it cannot open the files of a phone by
+itself. Pick them with a package such as
+[file_picker](https://pub.dev/packages/file_picker), and show each one with a
+`SquishFileItem`.
+
+```dart
+SquishFileUpload(
+  title: 'Add your recipes',
+  description: 'Photos or PDFs, up to 5 MB each',
+  onPressed: pickFiles,
+)
+
+SquishFileItem(
+  name: 'pie.jpg',
+  bytes: 1200000,
+  progress: sent / total,
+  onRemove: cancel,
+)
+```
+
+### Rewards
+
+The chest throws confetti when it opens. You keep `open`, so you can remember that
+someone already had the reward.
+
+```dart
+SquishRewardChest(
+  look: SquishRewardLook.gift,
+  open: open,
+  onOpen: () => setState(() => open = true),
+  child: const Column(
+    children: [
+      SquishRewardIcon(Icon(Icons.diamond)),
+      Text('+50 gems'),
+    ],
+  ),
+)
+```
+
+For people who turned animations off, the chest opens at once, and the confetti
+fades in and out without flying.
 
 ### Pop-ups
 
