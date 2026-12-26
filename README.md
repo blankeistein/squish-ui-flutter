@@ -3,7 +3,7 @@
 Playful Flutter widgets with real depth. Every control drops the moment you touch
 it and springs back when you let go. One seed colour makes the whole theme.
 
-<img src="https://raw.githubusercontent.com/blankeistein/squish-ui-flutter/main/doc/gallery.png" alt="The gallery app in four colours: buttons, a form, a menu that came up from the bottom, and a streak above a chest and a gift that just opened with confetti" width="830">
+<img src="https://raw.githubusercontent.com/blankeistein/squish-ui-flutter/main/doc/gallery.png" alt="The gallery app in four colours: buttons, a winding path of levels, a time picker that came up from the bottom, and a leaderboard" width="830">
 
 This is the Flutter version of [Squish UI](https://github.com/blankeistein/squish-ui)
 for the web. See what is new in the [changelog](CHANGELOG.md).
@@ -14,8 +14,7 @@ for the web. See what is new in the [changelog](CHANGELOG.md).
 flutter pub add squish_ui
 ```
 
-Or take the latest code from GitHub, which also works while a version is not on
-pub.dev yet:
+Or take the latest code from GitHub:
 
 ```sh
 flutter pub add squish_ui --git-url https://github.com/blankeistein/squish-ui-flutter.git
@@ -366,7 +365,7 @@ checks that both agree, so change them together.
 
 1. Set the version in `pubspec.yaml` and write about it in `CHANGELOG.md`.
 2. Push that, and wait for the checks.
-3. Push a tag with the same version, such as `v0.2.0`. GitHub Actions publishes it.
+3. Push a tag with the same version, such as `v0.3.0`. GitHub Actions publishes it.
 
 ## Licence
 
