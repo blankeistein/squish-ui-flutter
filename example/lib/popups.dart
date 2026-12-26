@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:squish_ui/squish_ui.dart';
 
 import 'form.dart';
+import 'hints.dart';
 
 /// Everything that opens above the page.
 const popupsPage = [
@@ -11,6 +12,7 @@ const popupsPage = [
   _Menus(),
   PageTitle('Bottom sheet'),
   _Sheets(),
+  ...hintParts,
   PageTitle('Toast'),
   _Toasts(),
   PageTitle('Tour'),

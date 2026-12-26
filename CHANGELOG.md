@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+28 new widgets, which makes 73. Code for 0.2.0 works without changes.
+
+- **Charts.** `SquishBarChart`, `SquishLineChart` and `SquishDonutChart`, in
+  colours that are easy to tell apart.
+- **Chat.** `SquishMessage`, `SquishBubble` and `SquishTypingBubble`.
+- **Forms.** `SquishInputOtp`, `SquishCombobox`, `SquishRadioGroup`,
+  `SquishToggle` and `SquishToggleGroup`.
+- **Content.** `SquishItem`, `SquishItemGroup`, `SquishTable`, `SquishAlert`,
+  `SquishEmpty`, `SquishCarousel`, `SquishSeparator` and `SquishKeys`.
+- **Loading.** `SquishSpinner` and `SquishSkeleton`.
+- **Pop-ups.** `SquishTooltip`, `SquishPopover`, `SquishContextMenu` and
+  `showSquishSearch`.
+- **Getting around.** `SquishPagination`, `SquishBreadcrumb` and
+  `SquishButtonGroup`.
+
 ## 0.2.0
 
 22 new widgets, which makes 45. Code for 0.1.0 works without changes.

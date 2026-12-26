@@ -40,20 +40,23 @@ mixin OpensPanel<W extends StatefulWidget> on State<W> {
   }
 
   /// Where the control is in [navigator], or where it was.
-  Rect _find(NavigatorState navigator) {
+  Rect _find(NavigatorState navigator, Offset? at) {
     if (!_active) return _place;
     final control = context.findRenderObject()! as RenderBox;
     final screen = navigator.context.findRenderObject()! as RenderBox;
+    if (at != null) return _place = screen.globalToLocal(at) & Size.zero;
     return _place =
         control.localToGlobal(Offset.zero, ancestor: screen) & control.size;
   }
 
   /// Opens it, and gives what was passed to [Navigator.pop]. The panel is about
-  /// [height] high, and at least as wide as the control when [fill] is true.
+  /// [height] high, and at least as wide as the control when [fill] is true. It
+  /// opens next to a point on the screen when you give [at].
   Future<R?> openPanel<R>({
     required String? label,
     required double height,
     required bool fill,
+    Offset? at,
     required PanelBuilder builder,
   }) async {
     if (isOpen) return null;
@@ -69,7 +72,7 @@ mixin OpensPanel<W extends StatefulWidget> on State<W> {
       navigator: navigator,
       place: sheet ? PopupPlace.bottom : PopupPlace.anchor,
       label: label,
-      anchor: () => _find(navigator),
+      anchor: () => _find(navigator, at),
       height: height,
       fill: fill,
       builder: (context) => builder(context, sheet: sheet),

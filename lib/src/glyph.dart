@@ -66,6 +66,9 @@ enum Glyph {
   /// An arrow that goes round to the right.
   forward,
 
+  /// A magnifying glass.
+  search,
+
   /// Two arrows that follow each other.
   repeat,
 
@@ -185,6 +188,9 @@ enum Glyph {
           Offset.zero,
         );
         line(const [Offset(21, 3), Offset(21, 8), Offset(16, 8)]);
+      case search:
+        path.addOval(Rect.fromCircle(center: const Offset(11, 11), radius: 8));
+        line(const [Offset(16.7, 16.7), Offset(21, 21)]);
       case repeat:
         line(const [Offset(17, 2), Offset(21, 6), Offset(17, 10)]);
         path.addPath(svgPath('M3 11v-1a4 4 0 0 1 4-4h14'), Offset.zero);

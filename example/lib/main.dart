@@ -1,13 +1,25 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/services.dart' show BrowserContextMenu;
 import 'package:material_ui/material_ui.dart';
 import 'package:squish_ui/squish_ui.dart';
 
+import 'chat.dart';
+import 'content.dart';
+import 'data.dart';
 import 'display.dart';
 import 'form.dart';
 import 'play.dart';
 import 'popups.dart';
 import 'steps.dart';
 
-void main() => runApp(const Gallery());
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  // For the context menu.
+  if (kIsWeb) unawaited(BrowserContextMenu.disableContextMenu());
+  runApp(const Gallery());
+}
 
 const _seeds = {
   'Mango': squishMango,
@@ -226,6 +238,9 @@ class _HomeState extends State<_Home> {
     _Goals(),
     ...stepParts,
     ...displayParts,
+    ...contentParts,
+    ...dataParts,
+    ...chatParts,
   ];
 
   List<Widget> get _theme => [

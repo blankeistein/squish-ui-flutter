@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import 'joined.dart';
 import 'press.dart';
 import 'surface.dart';
 import 'theme.dart';
@@ -85,6 +86,7 @@ class SquishPressable extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = SquishTheme.of(context);
     final depth = this.depth ?? theme.depth;
+    final corners = Joined.of(context);
     final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
 
     return PressDetector(
@@ -102,9 +104,10 @@ class SquishPressable extends StatelessWidget {
         edgeColor: edgeColor,
         borderColor: borderColor,
         radius: radius ?? theme.radius,
+        corners: corners,
         depth: depth,
         press: state.press,
-        squash: depth > 0 && !still ? state.squash : null,
+        squash: depth > 0 && !still && corners == null ? state.squash : null,
         focusColor: state.focused ? theme.colors.ring : null,
         child: child,
       ),

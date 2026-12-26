@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'curves.dart';
@@ -137,7 +140,7 @@ typedef SquishMenuBuilder =
 ///   ),
 /// )
 /// ```
-class SquishMenu extends StatefulWidget {
+class SquishMenu extends StatelessWidget {
   /// Creates a menu.
   const SquishMenu({
     super.key,
@@ -157,15 +160,92 @@ class SquishMenu extends StatefulWidget {
   final SquishMenuBuilder builder;
 
   @override
-  State<SquishMenu> createState() => _SquishMenuState();
+  Widget build(BuildContext context) =>
+      _MenuHost(title: title, items: items, builder: builder);
 }
 
-class _SquishMenuState extends State<SquishMenu> with OpensPanel {
+/// Something to press or hold for a list of actions, such as a photo or a
+/// message. A finger holds it, and a mouse uses its right button.
+///
+/// Not everyone finds this, so also offer the actions somewhere else. On the web,
+/// call `BrowserContextMenu.disableContextMenu()` when your app starts, or the
+/// browser shows its own menu as well.
+///
+/// ```dart
+/// SquishContextMenu(
+///   title: 'Photo',
+///   items: [
+///     SquishMenuItem(label: 'Share', onPressed: share),
+///     SquishMenuItem(label: 'Delete', destructive: true, onPressed: delete),
+///   ],
+///   child: photo,
+/// )
+/// ```
+class SquishContextMenu extends StatelessWidget {
+  /// Creates a menu on [child].
+  const SquishContextMenu({
+    super.key,
+    this.title,
+    required this.items,
+    required this.child,
+  });
+
+  /// Above the list on a phone. A screen reader says it everywhere.
+  final String? title;
+
+  /// What is in it, from top to bottom.
+  final List<SquishMenuEntry> items;
+
+  /// What the menu is about.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => _MenuHost(
+    title: title,
+    items: items,
+    builder: (context, show, open) => GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onLongPressStart: (details) {
+        if (SquishTheme.of(context).haptics) {
+          unawaited(HapticFeedback.mediumImpact());
+        }
+        show(details.globalPosition);
+      },
+      onSecondaryTapUp: (details) => show(details.globalPosition),
+      excludeFromSemantics: true,
+      // A screen reader does not point anywhere.
+      child: Semantics(container: true, onLongPress: show, child: child),
+    ),
+  );
+}
+
+/// Opens the list, next to a point when one is given.
+class _MenuHost extends StatefulWidget {
+  const _MenuHost({
+    required this.title,
+    required this.items,
+    required this.builder,
+  });
+
+  final String? title;
+  final List<SquishMenuEntry> items;
+  final Widget Function(
+    BuildContext context,
+    void Function([Offset? at]) show,
+    bool open,
+  )
+  builder;
+
+  @override
+  State<_MenuHost> createState() => _MenuHostState();
+}
+
+class _MenuHostState extends State<_MenuHost> with OpensPanel {
   // The panel is not below this widget, so it has to hear about changes.
   late final _items = ValueNotifier(widget.items);
 
   @override
-  void didUpdateWidget(SquishMenu oldWidget) {
+  void didUpdateWidget(_MenuHost oldWidget) {
     super.didUpdateWidget(oldWidget);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _items.value = widget.items;
@@ -179,11 +259,12 @@ class _SquishMenuState extends State<SquishMenu> with OpensPanel {
     WidgetsBinding.instance.addPostFrameCallback((_) => _items.dispose());
   }
 
-  Future<void> _show() async {
+  Future<void> _show([Offset? at]) async {
     final act = await openPanel<VoidCallback>(
       label: widget.title,
       height: widget.items.length * 44 + 16,
-      fill: true,
+      fill: at == null,
+      at: at,
       builder: (context, {required sheet}) => PanelList(
         sheet: sheet,
         title: widget.title,

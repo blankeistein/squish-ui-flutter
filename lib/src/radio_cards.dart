@@ -1,7 +1,6 @@
-import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 
-import 'field.dart';
+import 'choice_list.dart';
 import 'option.dart';
 import 'press.dart';
 import 'surface.dart';
@@ -19,7 +18,7 @@ import 'theme.dart';
 ///   ],
 /// )
 /// ```
-class SquishRadioCards<T> extends StatefulWidget {
+class SquishRadioCards<T> extends StatelessWidget {
   /// Creates the cards. They are disabled when [onChanged] is null.
   const SquishRadioCards({
     super.key,
@@ -54,72 +53,17 @@ class SquishRadioCards<T> extends StatefulWidget {
   final String? semanticLabel;
 
   @override
-  State<SquishRadioCards<T>> createState() => _SquishRadioCardsState<T>();
-}
-
-class _SquishRadioCardsState<T> extends State<SquishRadioCards<T>> {
-  final _focus = OptionFocus();
-
-  @override
-  void dispose() {
-    _focus.dispose();
-    super.dispose();
-  }
-
-  void _choose(int index) {
-    final value = widget.options[index].value;
-    if (value != widget.value) widget.onChanged?.call(value);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final options = widget.options;
-    final chosen = options.indexWhere((option) => option.value == widget.value);
-    _focus.update(options, chosen);
-
-    return FieldFrame(
-      label: widget.label,
-      helper: widget.helper,
-      error: widget.error,
-      enabled: widget.onChanged != null,
-      child: Semantics(
-        container: true,
-        explicitChildNodes: true,
-        role: SemanticsRole.radioGroup,
-        label: widget.semanticLabel ?? widget.label,
-        child: Focus(
-          canRequestFocus: false,
-          skipTraversal: true,
-          onKeyEvent: (_, event) => _focus.onKey(
-            event,
-            options,
-            direction: Directionality.of(context),
-            onMove: _choose,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 12,
-            children: [
-              for (final (i, option) in options.indexed)
-                PressDetector(
-                  key: ValueKey(i),
-                  onPressed: option.enabled && widget.onChanged != null
-                      ? () => _choose(i)
-                      : null,
-                  latched: i == chosen,
-                  checked: i == chosen,
-                  exclusive: true,
-                  focusNode: _focus.nodes[i],
-                  builder: (context, state) =>
-                      _card(context, option, state, i == chosen),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => ChoiceList(
+    value: value,
+    onChanged: onChanged,
+    options: options,
+    label: label,
+    helper: helper,
+    error: error,
+    semanticLabel: semanticLabel,
+    spacing: 12,
+    builder: _card,
+  );
 
   Widget _card(
     BuildContext context,

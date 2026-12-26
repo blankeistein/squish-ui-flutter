@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'button.dart';
+import 'dash.dart';
 import 'glyph.dart';
 import 'pop_in.dart';
 import 'press.dart';
@@ -76,7 +77,7 @@ class SquishFileUpload extends StatelessWidget {
         squash: still ? null : state.squash,
         focusColor: state.focused ? colors.ring : null,
         child: CustomPaint(
-          painter: _DashPainter(line?.color ?? colors.border, radius - 9),
+          painter: DashPainter(line?.color ?? colors.border, radius - 9),
           child: Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 34),
@@ -139,38 +140,6 @@ class SquishFileUpload extends StatelessWidget {
       ),
     );
   }
-}
-
-/// A dashed line, just inside the outline.
-class _DashPainter extends CustomPainter {
-  const _DashPainter(this.color, this.radius);
-
-  final Color color;
-  final double radius;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final box = RRect.fromRectAndRadius(
-      (Offset.zero & size).deflate(10),
-      Radius.circular(radius < 0 ? 0 : radius),
-    );
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.5
-      ..strokeCap = StrokeCap.round;
-    for (final line in (Path()..addRRect(box)).computeMetrics()) {
-      // Whole dashes, so the end meets the start.
-      final step = line.length / (line.length / 13).round();
-      for (var at = 0.0; at < line.length - 1; at += step) {
-        canvas.drawPath(line.extractPath(at, at + step * 0.45), paint);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DashPainter old) =>
-      old.color != color || old.radius != radius;
 }
 
 /// One file, with its upload and what went wrong.

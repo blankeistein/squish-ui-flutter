@@ -60,15 +60,34 @@ SquishCard(
 | --- | --- |
 | `SquishButton` | A keycap. `variant` is `primary`, `pop`, `secondary`, `outline`, `destructive` or `ghost`, and `size` is `small`, `medium` or `large`. |
 | `SquishButton.icon` | A square keycap with only an icon. |
+| `SquishButtonGroup` | Joins buttons that belong together into one bar. |
+| `SquishToggle` | A key that is on or off, such as the one for bold text. |
+| `SquishToggleGroup` | Keys of which one or, with `multiple`, a few are on. |
 | `SquishCard` | A raised surface with a `title`, `description`, `action` and `footer`. With `onPressed` the whole card is a button. |
+| `SquishItem` | A row with a picture, a text and something at the end, such as a setting. With `onPressed` it is a button. |
+| `SquishItemGroup` | Puts those rows on one card, with lines between them. |
+| `SquishAlert` | A message that stays on the page: info, success, warning or error. |
+| `SquishEmpty` | What you see where there is nothing yet, with a button to change that. |
+| `SquishTable` | Rows and columns on a card, with names to sort by. It scrolls sideways when it does not fit. |
+| `SquishBarChart` | Bars side by side or `stacked`. Tap one to read its value. |
+| `SquishLineChart` | Lines to see how something changes. |
+| `SquishDonutChart` | A ring that shows the parts of a whole. |
+| `SquishCarousel` | Slides to swipe through, with keys and dots. |
+| `SquishSeparator` | A line between two parts, with a word in the middle if you like. |
+| `SquishKeys` | Keys of a keyboard, such as those of a shortcut. |
 | `SquishProgress` | A bar from 0 to 1. Without a value it keeps moving. |
 | `SquishProgressRing` | A round one, with room for an icon, a number or a smaller ring in the middle. |
 | `SquishStepper` | The steps of something longer, side by side or upright. With `onChanged` you can go back to the steps that are done. |
+| `SquishSpinner` | Three hopping dots, as large as an icon. |
+| `SquishSkeleton` | A soft shape in the place of something that is on its way. `.circle` is for a picture, `.text` for lines. |
 | `SquishInput` | A field to type in, with a `label`, `placeholder`, `helper`, `error`, `leading` and `trailing`. |
+| `SquishInputOtp` | A big box for every character of a code. It can be pasted, and phones fill it in. |
 | `SquishCheckbox` | A tick, with a label that you can tap too. `null` is partly on. |
 | `SquishSwitch` | On or off. Tap it or slide it. |
 | `SquishRadioCards` | Big cards to choose one of. |
+| `SquishRadioGroup` | The same with small round keys. |
 | `SquishSelect` | Choose one of a list. It comes up from the bottom on a phone, and opens below the button on a larger screen. |
+| `SquishCombobox` | The same for a long list, with a field to search in. |
 | `SquishSlider` | Any value between `min` and `max`, or in steps of `step`. |
 | `SquishNumberField` | A number between a minus and a plus key. Hold a key and it runs, or type it. |
 | `SquishRating` | Stars or hearts to press or slide over, also in halves. `.readOnly` only shows a value. |
@@ -79,7 +98,12 @@ SquishCard(
 | `SquishColorPanel` | The same, but always open. |
 | `SquishTabs` | Switches between parts of a screen. `variant` is `keycap` or `line`. |
 | `SquishNavBar` | The main places of an app, at the bottom of the screen. The chosen icon has the main colour. |
+| `SquishPagination` | Goes to another page of a long list. It shows as many numbers as fit. |
+| `SquishBreadcrumb` | The way from the start to the page you are on. With `max` the middle goes in a menu. |
 | `SquishMenu` | A list of actions behind a button, with ticks and choices if you like. It comes up from the bottom on a phone. |
+| `SquishContextMenu` | The same list for something you hold, or press with the right mouse button. |
+| `SquishPopover` | A small card next to a button, or a sheet on a phone. |
+| `SquishTooltip` | Names a button with only an icon, for a mouse, the keyboard or a finger that holds it. |
 | `SquishAccordion` | Cards that open when you press them, such as questions and answers. |
 | `SquishBadge` | A small label or number in one of seven looks. |
 | `SquishAvatar` | A round picture, or initials when there is none. `status` adds a dot. |
@@ -97,8 +121,12 @@ SquishCard(
 | `SquishCalendar` | The calendar itself. Tap the month to jump to another month or year. |
 | `SquishTimePicker` | A field that opens wheels for the hour and the minute. |
 | `SquishAudioPlayer` | Play, jump, speed and repeat for a sound. `.small` is one row. |
+| `SquishMessage` | What one person says in a chat, with their picture, name and the time. |
+| `SquishBubble` | One bubble of it. With `onPressed` it is an answer to choose. |
+| `SquishTypingBubble` | Hopping dots, while someone writes. |
 | `showSquishDialog` | A dialog in the middle of the screen, with a `SquishDialog` in it. |
 | `showSquishConfirm` | Asks a question, and gives `true` or `false`. |
+| `showSquishSearch` | Asks where to go, with a field to search in. Good for Ctrl + K. |
 | `showSquishSheet` | A sheet from the bottom that you can drag away, with a `SquishSheet` in it. |
 | `showSquishToast` | A short message at the bottom. New ones stack on top. |
 | `showSquishConfetti` | Confetti in the colours of the theme. |
@@ -137,6 +165,26 @@ SquishSelect(
 
 `SquishNumberField` counts in whole numbers for an `int`, and in decimals for a
 `double`.
+
+A code that someone got by message, and a long list to search in:
+
+```dart
+SquishInputOtp(
+  groups: const [3, 3],
+  error: wrong ? 'That is not the code.' : null,
+  onCompleted: check,
+)
+
+SquishCombobox(
+  label: 'City',
+  placeholder: 'Choose your city',
+  value: city,
+  onChanged: (value) => setState(() => city = value),
+  options: [
+    for (final city in cities) SquishOption(value: city.id, label: city.name),
+  ],
+)
+```
 
 ### Files
 
@@ -222,6 +270,47 @@ SquishAudioPlayer(
   duration: player.duration,
   onPlayingChanged: (play) => play ? player.play() : player.pause(),
   onSeek: player.seek,
+)
+```
+
+### Charts
+
+The colours come from the theme, and are easy to tell apart. Screen readers get
+every value.
+
+```dart
+SquishBarChart(
+  semanticLabel: 'Minutes a day',
+  format: (value) => '${value.round()} min',
+  labels: const ['Mon', 'Tue', 'Wed'],
+  series: const [
+    SquishSeries('Reading', [18, 32, 24]),
+    SquishSeries('Listening', [10, 14, 30]),
+  ],
+)
+```
+
+### Chat
+
+```dart
+Column(
+  spacing: 14,
+  children: [
+    const SquishMessage(
+      avatar: SquishAvatar(name: 'Budi'),
+      name: 'Budi',
+      footer: '14:52',
+      children: [
+        SquishBubble(child: Text('The mangoes are ripe!')),
+        SquishBubble(child: Text('Shall we make juice?')),
+      ],
+    ),
+    SquishBubble(
+      mine: true,
+      onPressed: () => answer('Coming!'),
+      child: const Text('Coming!'),
+    ),
+  ],
 )
 ```
 

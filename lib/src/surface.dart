@@ -15,6 +15,7 @@ class SquishSurface extends SingleChildRenderObjectWidget {
     required this.edgeColor,
     this.borderColor,
     required this.radius,
+    this.corners,
     required this.depth,
     this.press = const AlwaysStoppedAnimation(0),
     this.squash,
@@ -33,6 +34,10 @@ class SquishSurface extends SingleChildRenderObjectWidget {
 
   /// The roundness of the corners. [double.infinity] makes it an oval.
   final double radius;
+
+  /// Which corners are round, for a key that is joined to others. All of them by
+  /// default.
+  final BorderRadius? corners;
 
   /// The height of the edge.
   final double depth;
@@ -172,7 +177,7 @@ class _RenderSurface extends RenderShiftedBox {
   void paint(PaintingContext context, Offset offset) {
     if (_config.focusColor case final color?) {
       context.canvas.drawRRect(
-        _round((offset & size).inflate(3.5), _config.radius + 3.5),
+        _round((offset & size).inflate(3.5), 3.5),
         Paint()
           ..color = color
           ..style = PaintingStyle.stroke
@@ -193,14 +198,27 @@ class _RenderSurface extends RenderShiftedBox {
     }
   }
 
-  static RRect _round(Rect rect, double radius) => radius.isInfinite
-      ? RRect.fromRectXY(rect, rect.width / 2, rect.height / 2)
-      : RRect.fromRectAndRadius(rect, Radius.circular(radius));
+  /// The shape around [rect], which is [extra] larger than the face.
+  RRect _round(Rect rect, [double extra = 0]) {
+    if (_config.corners case final corners?) {
+      Radius corner(Radius radius) => radius + Radius.circular(extra);
+      return RRect.fromRectAndCorners(
+        rect,
+        topLeft: corner(corners.topLeft),
+        topRight: corner(corners.topRight),
+        bottomLeft: corner(corners.bottomLeft),
+        bottomRight: corner(corners.bottomRight),
+      );
+    }
+    final radius = _config.radius;
+    return radius.isInfinite
+        ? RRect.fromRectXY(rect, rect.width / 2, rect.height / 2)
+        : RRect.fromRectAndRadius(rect, Radius.circular(radius + extra));
+  }
 
   void _paintFace(PaintingContext context, Offset offset) {
     final face = _round(
       offset & Size(size.width, math.max(0, size.height - _depth)),
-      _config.radius,
     );
     final canvas = context.canvas;
     final edge = _depth * (1 - _config.press.value);

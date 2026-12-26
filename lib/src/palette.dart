@@ -56,6 +56,12 @@ int darken(int hex, double part) {
   return channel(r) << 16 | channel(g) << 8 | channel(b);
 }
 
+/// The same hue at lightness [l], with [part] of its strength.
+int tone(int hex, double l, double part) {
+  final color = _toOklch(hex);
+  return _toHex(_Oklch(l, color.c * part, color.h));
+}
+
 _Lab _toLab(_Rgb rgb) {
   final (r, g, b) = rgb;
   final l = _cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);

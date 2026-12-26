@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:squish_ui/squish_ui.dart';
 
+import 'choices.dart';
+
 /// Everything on the form page of the gallery.
 const formPage = [
   PageTitle('Input'),
@@ -11,6 +13,7 @@ const formPage = [
   _Trip(),
   PageTitle('Radio cards'),
   _Plan(),
+  ...choiceParts,
   PageTitle('Checkbox'),
   _Packing(),
   PageTitle('Switch'),

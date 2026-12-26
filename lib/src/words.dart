@@ -51,6 +51,13 @@ class SquishWords {
     this.moveDown = 'Move down',
     this.up = 'up',
     this.down = 'down',
+    this.loading = 'Loading',
+    this.search = 'Search',
+    this.nothingFound = 'Nothing found',
+    this.slide = 'Slide',
+    this.typing = 'Is typing',
+    this.ascending = 'lowest first',
+    this.descending = 'highest first',
     this.months = const [
       'January',
       'February',
@@ -128,6 +135,13 @@ class SquishWords {
     moveDown: 'Pindahkan ke bawah',
     up: 'naik',
     down: 'turun',
+    loading: 'Memuat',
+    search: 'Cari',
+    nothingFound: 'Tidak ada yang cocok',
+    slide: 'Slide',
+    typing: 'Sedang mengetik',
+    ascending: 'dari yang terkecil',
+    descending: 'dari yang terbesar',
     months: [
       'Januari',
       'Februari',
@@ -282,6 +296,27 @@ class SquishWords {
   /// Before how many places someone fell.
   final String down;
 
+  /// While something is on its way.
+  final String loading;
+
+  /// Finds something in a list.
+  final String search;
+
+  /// When a search finds nothing.
+  final String nothingFound;
+
+  /// Before the number of a slide.
+  final String slide;
+
+  /// While someone writes a message.
+  final String typing;
+
+  /// After the name of a column that is sorted this way.
+  final String ascending;
+
+  /// After the name of a column that is sorted this way.
+  final String descending;
+
   /// Twelve, from January to December.
   final List<String> months;
 
@@ -385,6 +420,13 @@ class SquishWords {
       other.moveDown == moveDown &&
       other.up == up &&
       other.down == down &&
+      other.loading == loading &&
+      other.search == search &&
+      other.nothingFound == nothingFound &&
+      other.slide == slide &&
+      other.typing == typing &&
+      other.ascending == ascending &&
+      other.descending == descending &&
       listEquals(other.months, months) &&
       listEquals(other.shortMonths, shortMonths) &&
       listEquals(other.weekdays, weekdays) &&
@@ -435,6 +477,13 @@ class SquishWords {
     moveDown,
     up,
     down,
+    loading,
+    search,
+    nothingFound,
+    slide,
+    typing,
+    ascending,
+    descending,
     Object.hashAll(months),
     Object.hashAll(shortMonths),
     Object.hashAll(weekdays),

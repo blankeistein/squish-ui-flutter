@@ -1,11 +1,10 @@
 import 'package:flutter/widgets.dart';
 
-import 'glyph.dart';
 import 'option.dart';
 import 'option_list.dart';
+import 'option_row.dart';
 import 'picker.dart';
 import 'press.dart';
-import 'theme.dart';
 
 /// Chooses one of a list. The list comes up from the bottom on a phone, and
 /// opens below the button on a larger screen.
@@ -107,88 +106,14 @@ class SquishSelect<T> extends StatelessWidget {
                 button: true,
                 selected: i == index,
                 exclusive: true,
-                builder: (context, state) =>
-                    _row(context, option, state, large: sheet),
+                builder: (context, state) => OptionRow(
+                  option,
+                  chosen: i == index,
+                  lit: state.down || state.hovered || state.focused,
+                  large: sheet,
+                ),
               ),
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget _row(
-    BuildContext context,
-    SquishOption<T> option,
-    PressState state, {
-    required bool large,
-  }) {
-    final theme = SquishTheme.of(context);
-    final colors = theme.colors;
-    final chosen = option.value == value;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(theme.radius * 0.8),
-        color: state.down || state.hovered || state.focused
-            ? colors.secondary.color
-            : null,
-      ),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(minHeight: large ? 52 : 44),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          child: Row(
-            spacing: 12,
-            children: [
-              if (option.leading case final leading?)
-                IconTheme.merge(
-                  data: IconThemeData(color: colors.foreground, size: 22),
-                  child: leading,
-                ),
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      option.label,
-                      style: theme.text(
-                        weight: chosen ? FontWeight.w700 : FontWeight.w500,
-                      ),
-                    ),
-                    if (option.description case final description?)
-                      Text(
-                        description,
-                        style: theme.text(
-                          size: 14,
-                          lineHeight: 20,
-                          color: colors.mutedForeground,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              SizedBox.square(
-                dimension: 24,
-                child: chosen
-                    ? DecoratedBox(
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: colors.primary.color,
-                        ),
-                        child: Center(
-                          child: GlyphIcon(
-                            Glyph.check,
-                            size: 16,
-                            stroke: 3.5,
-                            color: colors.primary.foreground,
-                          ),
-                        ),
-                      )
-                    : null,
-              ),
-            ],
-          ),
         ),
       ),
     );

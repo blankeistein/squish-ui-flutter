@@ -109,6 +109,9 @@ class SquishColors {
   /// Whether these are for light or dark mode.
   final Brightness brightness;
 
+  /// Whether these are for dark mode.
+  bool get isDark => brightness == Brightness.dark;
+
   /// The page.
   final Color background;
 
