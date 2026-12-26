@@ -32,6 +32,9 @@ class SquishSlider extends StatefulWidget {
     this.min = 0,
     this.max = 1,
     this.step,
+    double? nudge,
+    this.gradient,
+    this.thumbColor,
     this.label,
     this.showValue = false,
     this.format,
@@ -39,7 +42,8 @@ class SquishSlider extends StatefulWidget {
     this.focusNode,
     this.autofocus = false,
   }) : assert(min < max),
-       assert(step == null || step > 0);
+       assert(step == null || step > 0),
+       nudge = nudge ?? step ?? (max - min) / 20;
 
   /// Between [min] and [max].
   final double value;
@@ -58,6 +62,16 @@ class SquishSlider extends StatefulWidget {
 
   /// The distance between two values, or null for every value in between.
   final double? step;
+
+  /// How far an arrow key goes, or a screen reader. It is one [step] by default,
+  /// or a twentieth of the way.
+  final double nudge;
+
+  /// Colours along the whole groove, instead of a filled part.
+  final Gradient? gradient;
+
+  /// A colour on the thumb, such as the one that it stands on.
+  final Color? thumbColor;
 
   /// Above the slider.
   final String? label;
@@ -101,9 +115,6 @@ class _SquishSliderState extends State<SquishSlider>
   double get _range => widget.max - widget.min;
   double get _fraction =>
       ((widget.value - widget.min) / _range).clamp(0.0, 1.0);
-
-  /// How far one press on an arrow key goes.
-  double get _nudge => widget.step ?? _range / 20;
 
   @override
   void didUpdateWidget(SquishSlider oldWidget) {
@@ -194,10 +205,12 @@ class _SquishSliderState extends State<SquishSlider>
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (!_enabled || event is KeyUpEvent) return KeyEventResult.ignored;
     final value = switch (event.logicalKey) {
-      LogicalKeyboardKey.arrowUp => _latest + _nudge,
-      LogicalKeyboardKey.arrowDown => _latest - _nudge,
-      LogicalKeyboardKey.arrowRight => _latest + (_ltr ? _nudge : -_nudge),
-      LogicalKeyboardKey.arrowLeft => _latest - (_ltr ? _nudge : -_nudge),
+      LogicalKeyboardKey.arrowUp => _latest + widget.nudge,
+      LogicalKeyboardKey.arrowDown => _latest - widget.nudge,
+      LogicalKeyboardKey.arrowRight =>
+        _latest + (_ltr ? widget.nudge : -widget.nudge),
+      LogicalKeyboardKey.arrowLeft =>
+        _latest - (_ltr ? widget.nudge : -widget.nudge),
       LogicalKeyboardKey.home => widget.min,
       LogicalKeyboardKey.end => widget.max,
       _ => null,
@@ -225,6 +238,7 @@ class _SquishSliderState extends State<SquishSlider>
         thumb: _thumb.width,
         groove: colors.secondary,
         fill: colors.primary,
+        gradient: widget.gradient,
         ltr: _ltr,
       ),
       child: SizedBox(
@@ -251,7 +265,22 @@ class _SquishSliderState extends State<SquishSlider>
                   press: _motion.press,
                   squash: _still ? null : _motion.squash,
                   focusColor: _focused ? colors.ring : null,
-                  child: SizedBox.fromSize(size: _thumb),
+                  child: SizedBox.fromSize(
+                    size: _thumb,
+                    child: widget.thumbColor == null
+                        ? null
+                        : Padding(
+                            padding: const EdgeInsets.all(5),
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: widget.thumbColor,
+                                borderRadius: BorderRadius.circular(
+                                  math.min(theme.radius * 0.35, 9),
+                                ),
+                              ),
+                            ),
+                          ),
+                  ),
                 ),
               ),
             ),
@@ -266,10 +295,10 @@ class _SquishSliderState extends State<SquishSlider>
       enabled: _enabled,
       label: widget.semanticLabel ?? widget.label,
       value: _write(value),
-      increasedValue: _write(math.min(value + _nudge, widget.max)),
-      decreasedValue: _write(math.max(value - _nudge, widget.min)),
-      onIncrease: _enabled ? () => _change(_latest + _nudge) : null,
-      onDecrease: _enabled ? () => _change(_latest - _nudge) : null,
+      increasedValue: _write(math.min(value + widget.nudge, widget.max)),
+      decreasedValue: _write(math.max(value - widget.nudge, widget.min)),
+      onIncrease: _enabled ? () => _change(_latest + widget.nudge) : null,
+      onDecrease: _enabled ? () => _change(_latest - widget.nudge) : null,
       child: Opacity(
         opacity: _enabled ? 1 : 0.5,
         child: Column(
@@ -348,6 +377,7 @@ class _TrackPainter extends CustomPainter {
     required this.thumb,
     required this.groove,
     required this.fill,
+    required this.gradient,
     required this.ltr,
   });
 
@@ -355,12 +385,31 @@ class _TrackPainter extends CustomPainter {
   final double thumb;
   final SquishFill groove;
   final SquishFill fill;
+  final Gradient? gradient;
   final bool ltr;
 
   @override
   void paint(Canvas canvas, Size size) {
     const height = 16.0;
     canvas.translate(0, (size.height - height) / 2);
+    if (gradient case final gradient?) {
+      if (!ltr) {
+        canvas
+          ..translate(size.width, 0)
+          ..scale(-1, 1);
+      }
+      final bar = Offset.zero & Size(size.width, height);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(bar, const Radius.circular(height / 2)),
+        // From where the thumb starts to where it ends.
+        Paint()
+          ..shader = gradient.createShader(
+            Rect.fromLTRB(thumb / 2, 0, size.width - thumb / 2, height),
+            textDirection: TextDirection.ltr,
+          ),
+      );
+      return;
+    }
     GroovePainter(
       color: groove.color,
       shade: groove.edge,
@@ -398,5 +447,6 @@ class _TrackPainter extends CustomPainter {
       old.fraction != fraction ||
       old.groove != groove ||
       old.fill != fill ||
+      old.gradient != gradient ||
       old.ltr != ltr;
 }

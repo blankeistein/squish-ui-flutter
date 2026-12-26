@@ -23,6 +23,7 @@ class PickerField<R> extends StatefulWidget {
     this.autofocus = false,
     this.leading,
     required this.text,
+    this.textDirection,
     required this.placeholder,
     this.chevron = false,
     this.fill = true,
@@ -57,6 +58,9 @@ class PickerField<R> extends StatefulWidget {
 
   /// What is chosen, or null for nothing.
   final String? text;
+
+  /// Which way [text] is read, when that is not the way of the app.
+  final TextDirection? textDirection;
 
   /// Shown while nothing is chosen.
   final String placeholder;
@@ -148,6 +152,11 @@ class _PickerFieldState<R> extends State<PickerField<R>> with OpensPanel {
                     Expanded(
                       child: Text(
                         text ?? widget.placeholder,
+                        textDirection: widget.textDirection,
+                        textAlign:
+                            Directionality.of(context) == TextDirection.ltr
+                            ? TextAlign.left
+                            : TextAlign.right,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.text(

@@ -48,6 +48,14 @@ _Rgb _linear(int hex) => (
   _toLinear((hex & 0xff) / 255),
 );
 
+/// Mixes a colour with black, so that [part] of its lightness is left. It keeps
+/// its hue, like `color-mix(in oklab, …)` on the web.
+int darken(int hex, double part) {
+  final (r, g, b) = _linear(hex);
+  int channel(double v) => (_toGamma(v * _cube(part)) * 255).round();
+  return channel(r) << 16 | channel(g) << 8 | channel(b);
+}
+
 _Lab _toLab(_Rgb rgb) {
   final (r, g, b) = rgb;
   final l = _cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);

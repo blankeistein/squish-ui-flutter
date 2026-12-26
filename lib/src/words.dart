@@ -22,6 +22,11 @@ class SquishWords {
     this.remove = 'Remove',
     this.outOf = 'of',
     this.openReward = 'Open your reward',
+    this.pickColor = 'Pick a colour',
+    this.saturation = 'Saturation',
+    this.brightness = 'Brightness',
+    this.hue = 'Hue',
+    this.hexCode = 'Hex code',
     this.months = const [
       'January',
       'February',
@@ -68,6 +73,11 @@ class SquishWords {
     remove: 'Hapus',
     outOf: 'dari',
     openReward: 'Buka hadiahmu',
+    pickColor: 'Pilih warna',
+    saturation: 'Saturasi',
+    brightness: 'Kecerahan',
+    hue: 'Rona',
+    hexCode: 'Kode hex',
     months: [
       'Januari',
       'Februari',
@@ -133,6 +143,21 @@ class SquishWords {
   /// Opens a chest or a gift.
   final String openReward;
 
+  /// Asks for a colour.
+  final String pickColor;
+
+  /// How bright or how grey a colour is.
+  final String saturation;
+
+  /// How light or how dark a colour is.
+  final String brightness;
+
+  /// The place of a colour in the rainbow.
+  final String hue;
+
+  /// A colour written like #FFB01F.
+  final String hexCode;
+
   /// Twelve, from January to December.
   final List<String> months;
 
@@ -194,6 +219,11 @@ class SquishWords {
       other.remove == remove &&
       other.outOf == outOf &&
       other.openReward == openReward &&
+      other.pickColor == pickColor &&
+      other.saturation == saturation &&
+      other.brightness == brightness &&
+      other.hue == hue &&
+      other.hexCode == hexCode &&
       listEquals(other.months, months) &&
       listEquals(other.shortMonths, shortMonths) &&
       listEquals(other.weekdays, weekdays) &&
@@ -201,7 +231,7 @@ class SquishWords {
       other.dayFirst == dayFirst;
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     close,
     done,
     pickDay,
@@ -213,10 +243,15 @@ class SquishWords {
     remove,
     outOf,
     openReward,
+    pickColor,
+    saturation,
+    brightness,
+    hue,
+    hexCode,
     Object.hashAll(months),
     Object.hashAll(shortMonths),
     Object.hashAll(weekdays),
     firstWeekday,
     dayFirst,
-  );
+  ]);
 }

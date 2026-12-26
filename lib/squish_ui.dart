@@ -11,6 +11,7 @@ export 'src/button.dart';
 export 'src/calendar.dart';
 export 'src/card.dart';
 export 'src/checkbox.dart';
+export 'src/color_picker.dart';
 export 'src/colors.dart';
 export 'src/confetti.dart';
 export 'src/curves.dart';

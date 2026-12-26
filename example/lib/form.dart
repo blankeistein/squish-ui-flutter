@@ -23,6 +23,8 @@ const formPage = [
   _Review(),
   PageTitle('File upload'),
   _Files(),
+  PageTitle('Color picker'),
+  _Paint(),
   PageTitle('Tabs'),
   _Menu(),
 ];
@@ -541,5 +543,59 @@ class _FilesState extends State<_Files> {
         error: 'Too big. Keep it under 5 MB.',
       ),
     ],
+  );
+}
+
+class _Paint extends StatefulWidget {
+  const _Paint();
+
+  @override
+  State<_Paint> createState() => _PaintState();
+}
+
+class _PaintState extends State<_Paint> {
+  static const _notes = [
+    SquishOption(value: Color(0xfffff3b0), label: 'Lemon'),
+    SquishOption(value: Color(0xffffc9de), label: 'Candy'),
+    SquishOption(value: Color(0xffc9e4ff), label: 'Sky'),
+    SquishOption(value: Color(0xffc8f2d4), label: 'Pear'),
+    SquishOption(value: Color(0xffdccfff), label: 'Lilac'),
+    SquishOption(value: Color(0xffffd9b8), label: 'Peach'),
+  ];
+
+  Color? _wall = const Color(0xff1fbf8f);
+  Color? _note;
+  Color _star = const Color(0xffff6b2c);
+
+  @override
+  Widget build(BuildContext context) => SquishCard(
+    child: Column(
+      spacing: 20,
+      children: [
+        SquishColorPicker(
+          label: 'Bedroom wall',
+          value: _wall,
+          onChanged: (color) => setState(() => _wall = color),
+        ),
+        SquishColorPicker(
+          label: 'Sticky note',
+          helper: 'With ready-made colours of its own.',
+          value: _note,
+          presets: _notes,
+          onChanged: (color) => setState(() => _note = color),
+        ),
+        Row(
+          spacing: 16,
+          children: [
+            SquishColorPicker.swatch(
+              semanticLabel: 'Colour of the star',
+              value: _star,
+              onChanged: (color) => setState(() => _star = color),
+            ),
+            Icon(Icons.star_rounded, size: 64, color: _star),
+          ],
+        ),
+      ],
+    ),
   );
 }

@@ -17,6 +17,11 @@ const _seeds = {
   'Tangerine': Color(0xffff6b2c),
 };
 
+/// Worked out once, as these stay the same while you pick another colour.
+final _keycaps = {
+  for (final seed in _seeds.values) seed: SquishColors.fromSeed(seed),
+};
+
 class Gallery extends StatefulWidget {
   const Gallery({super.key});
 
@@ -216,25 +221,32 @@ class _HomeState extends State<_Home> {
   ];
 
   List<Widget> get _theme => [
-    const PageTitle('Secondary colour'),
+    const PageTitle('Colours'),
     SquishCard(
-      title: const Text('Goes with your main colour'),
-      description: Text(
-        widget.secondary == null
-            ? 'Automatic now, until you pick one'
-            : 'Picked by you',
-      ),
       footer: SquishButton(
         variant: SquishButtonVariant.outline,
         onPressed: widget.secondary == null
             ? null
             : () => widget.onSecondary(null),
-        child: const Text('Make it automatic'),
+        child: const Text('Make secondary automatic'),
       ),
-      child: _Colours(
-        seed: widget.secondary,
-        onSeed: widget.onSecondary,
-        suffix: ' as secondary',
+      child: Column(
+        spacing: 20,
+        children: [
+          SquishColorPicker(
+            label: 'Main colour',
+            value: widget.seed,
+            onChanged: widget.onSeed,
+          ),
+          SquishColorPicker(
+            label: 'Secondary colour',
+            helper: widget.secondary == null
+                ? 'Goes with your main colour, until you pick one.'
+                : null,
+            value: widget.secondary ?? SquishTheme.of(context).colors.pop.color,
+            onChanged: widget.onSecondary,
+          ),
+        ],
       ),
     ),
     const PageTitle('Shape'),
@@ -272,13 +284,10 @@ class _HomeState extends State<_Home> {
 
 /// The seed colours, as keycaps in their own colour.
 class _Colours extends StatelessWidget {
-  const _Colours({required this.seed, required this.onSeed, this.suffix = ''});
+  const _Colours({required this.seed, required this.onSeed});
 
-  final Color? seed;
+  final Color seed;
   final ValueChanged<Color> onSeed;
-
-  /// After the name of a colour, for screen readers.
-  final String suffix;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -287,8 +296,7 @@ class _Colours extends StatelessWidget {
       for (final MapEntry(key: name, value: colour) in _seeds.entries)
         Expanded(
           child: SquishTheme(
-            data: SquishTheme.of(context)
-                .copyWith(colors: SquishColors.fromSeed(colour)),
+            data: SquishTheme.of(context).copyWith(colors: _keycaps[colour]),
             child: Builder(
               builder: (context) {
                 final fill = SquishTheme.of(context).colors.primary;
@@ -298,7 +306,7 @@ class _Colours extends StatelessWidget {
                     onPressed: () => onSeed(colour),
                     color: fill.color,
                     edgeColor: fill.edge,
-                    semanticLabel: 'Use $name$suffix',
+                    semanticLabel: 'Use $name',
                     child: SizedBox(
                       height: 48,
                       child: colour == seed

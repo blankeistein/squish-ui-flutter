@@ -73,6 +73,8 @@ SquishCard(
 | `SquishRating` | Stars or hearts to press or slide over, also in halves. `.readOnly` only shows a value. |
 | `SquishFileUpload` | A big key to pick files with. |
 | `SquishFileItem` | One file with its preview, size, upload and error. |
+| `SquishColorPicker` | Any colour, by dragging, typing or picking a ready-made one. `.swatch` is a square key in the colour itself. |
+| `SquishColorPanel` | The same, but always open. |
 | `SquishTabs` | Switches between parts of a screen. `variant` is `keycap` or `line`. |
 | `SquishNavBar` | The main places of an app, at the bottom of the screen. The chosen icon has the main colour. |
 | `SquishMenu` | A list of actions behind a button, with ticks and choices if you like. It comes up from the bottom on a phone. |

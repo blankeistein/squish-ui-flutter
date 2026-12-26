@@ -53,12 +53,20 @@ void main() {
     final automatic = colors().pop;
     await tester.tap(find.text('Theme').first);
     await tester.pump(const Duration(seconds: 1));
-    await tester.tap(find.bySemanticsLabel('Use Grape as secondary'));
+    final secondary = find.byType(SquishColorPicker).last;
+    await tester.ensureVisible(secondary);
+    await tester.pumpAndSettle();
+    await tester.tapAt(tester.getTopLeft(secondary) + const Offset(100, 50));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Grape'));
     await tester.pump(const Duration(seconds: 1));
+    await tester.tapAt(const Offset(4, 4));
+    await tester.pumpAndSettle();
     SquishColors now() =>
-        SquishTheme.of(tester.element(find.text('Make it automatic'))).colors;
+        SquishTheme.of(tester.element(find.text('Make secondary automatic')))
+            .colors;
     expect(now().pop.color, const Color(0xff8b4dff));
-    await tester.tap(find.text('Make it automatic'));
+    await tester.tap(find.text('Make secondary automatic'));
     await tester.pump(const Duration(seconds: 1));
     expect(now().pop, automatic);
     handle.dispose();
